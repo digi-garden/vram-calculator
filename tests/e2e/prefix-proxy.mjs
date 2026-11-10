@@ -27,7 +27,7 @@ const server = http.createServer((request, response) => {
   const upstreamPath = `${url.pathname.slice(PREFIX.length)}${url.search}`;
   const upstream = http.request(
     {
-      host: '127.0.0.1',
+      host: 'localhost', // vite preview の待ち受け（IPv4/IPv6 のどちらか）に合わせる
       port: upstreamPort,
       path: upstreamPath,
       method: request.method,
@@ -45,6 +45,6 @@ const server = http.createServer((request, response) => {
   request.pipe(upstream);
 });
 
-server.listen(listenPort, '127.0.0.1', () => {
+server.listen(listenPort, () => {
   console.log(`prefix proxy: http://localhost:${listenPort}${PREFIX}/ -> http://localhost:${upstreamPort}/`);
 });
