@@ -2,19 +2,23 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-export const APP_BASE_PATH = '/vram-calculator';
-
 export const CONTENT_SECURITY_POLICY =
   "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: `${APP_BASE_PATH}/`,
+  // アプリは Pages プロジェクトのルート（/）で配信する。
+  // 本番では Router Worker が https://circle-note.com/vram-calculator/ の
+  // プレフィックスを除去して転送するため、ブラウザーから見たURLは2通りある。
+  //   - Pages の独立URL:   https://<project>.pages.dev/
+  //   - CircleNote 配下:   https://circle-note.com/vram-calculator/
+  // base を '/' にすると /assets/... の絶対パスになり、CircleNote 配下では
+  // circle-note.com/assets/... を読みに行って失敗する。どちらのURLでも動くよう、
+  // アセットは index.html からの相対パス（./assets/...）で出力する。
+  base: './',
   plugins: [react()],
   build: {
-    // Cloudflare Pages の出力フォルダは dist。アプリは dist/vram-calculator/ に置き、
-    // Router Worker がパスを変えずに転送しても同じURLで動くようにする。
-    outDir: 'dist/vram-calculator',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   preview: {

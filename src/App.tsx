@@ -21,10 +21,10 @@ export default function App() {
       </a>
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <a href="/" className="inline-flex min-h-[44px] items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-main">
+          <a href="https://digi-garden.com/" className="inline-flex min-h-[44px] items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-main">
             <img src={`${BASE}brand/symbol-wordmark-horizontal.svg`} alt="digi-garden" width={140} height={32} className="h-8 w-auto" />
           </a>
-          <a href="/" className="text-sm text-brand-main underline underline-offset-2">
+          <a href="https://circle-note.com/" className="text-sm text-brand-main underline underline-offset-2">
             CircleNote トップ
           </a>
         </div>

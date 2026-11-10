@@ -36,9 +36,9 @@ npm ci
 ## 起動・ビルド
 
 ```bash
-npm run dev      # 開発サーバー（http://localhost:5173/vram-calculator/）
-npm run build    # dist/ に出力し、_headers と _redirects を検証
-npm run preview  # ビルド結果の確認（http://localhost:4173/vram-calculator/）
+npm run dev      # 開発サーバー（http://localhost:5173/）
+npm run build    # dist/ に出力し、セキュリティヘッダーと参照パスを検証
+npm run preview  # ビルド結果の確認（http://localhost:4173/）
 ```
 
 ## テスト
@@ -49,11 +49,12 @@ npm test           # 計算ロジック、画面、ビルド検証スクリプ�
 npm run test:e2e   # ビルドしてから Playwright で確認
 ```
 
-E2Eテストでは次を確認しています。
+E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「CircleNote 配下（プレフィックス /vram-calculator を除去して転送）」の2つのURLで開き、次を確認しています。
 
-- JavaScript を実行しないHTMLに、正規URL・タイトル・説明が含まれる
+- JavaScript を実行しないHTMLに、正規URL・タイトル・説明があり、アセットを相対パスで参照している
+- JS・CSS・画像・favicon がすべてそのURLの配下から読み込まれ、失敗したリクエストがない
 - 厳しいCSPのもとでCSP違反が起きず、外部への通信もない
-- ロゴとfaviconが同じオリジンから読み込まれる
+- 画面内リンクの移動先が正しい
 - キーボードだけで条件を変えられ、フォーカスが見える
 
 スクリーンリーダーでの読み上げは自動テストの対象外です。公開前に代表的な操作を手動で確認します。
@@ -62,7 +63,7 @@ E2Eテストでは次を確認しています。
 
 - リリース判定: brand-assets の製品リリース統合チェックリストを使います
 - バージョン: `package.json` の `version`
-- 公開先: Cloudflare Pages（詳細は [docs/deployment.md](docs/deployment.md)）
+- 公開先: Cloudflare Pages。CircleNote の Router Worker が `/vram-calculator/` のプレフィックスを除去して転送します（詳細は [docs/deployment.md](docs/deployment.md)）。デプロイと CircleNote への統合はポータル移行側で行います
 
 ## ドキュメント
 

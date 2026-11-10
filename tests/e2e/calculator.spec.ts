@@ -1,73 +1,138 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { CIRCLE_NOTE_URL, PAGES_URL } from '../../playwright.config';
 
-const APP_PATH = '/vram-calculator/';
+// 同じビルドを2つのURLで確認する。
+// - Pages の独立URL（ルートで配信）
+// - CircleNote 配下（Router Worker がプレフィックス /vram-calculator を除去して転送）
+const TARGETS = [
+  { name: 'Pagesの独立URL', url: PAGES_URL },
+  { name: 'CircleNote配下のURL', url: CIRCLE_NOTE_URL },
+];
 
-test.describe('VRAM計算機', () => {
-  test('JS未実行のHTMLに正規URL・タイトル・説明が含まれること', async ({ request }) => {
-    const response = await request.get(APP_PATH);
-    expect(response.status()).toBe(200);
-    const html = await response.text();
-    expect(html).toContain('<title>VRAM計算機 | ローカルLLMがGPUに収まるかの目安</title>');
-    expect(html).toContain('<link rel="canonical" href="https://circle-note.com/vram-calculator/"');
-    expect(html).toContain('<meta property="og:url" content="https://circle-note.com/vram-calculator/"');
-    expect(html).toContain('<meta property="og:site_name" content="CircleNote"');
-    expect(html).toContain('<html lang="ja">');
+const EXPECTED_EXTERNAL_LINKS = [
+  'https://digi-garden.com/',
+  'https://circle-note.com/',
+  'https://digi-garden.com/privacy/',
+  'https://digi-garden.com/contact/',
+];
+
+/** ページが読み込んだリクエストを記録する */
+function recordRequests(page: Page, baseUrl: string) {
+  const outsideBase: string[] = [];
+  const failed: string[] = [];
+  const cspViolations: string[] = [];
+
+  page.on('request', (request) => {
+    if (!request.url().startsWith(baseUrl)) outsideBase.push(request.url());
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+  });
+  page.on('requestfailed', (request) => failed.push(`failed ${request.url()}`));
+  page.on('console', (message) => {
+    if (/Content Security Policy|Refused to/i.test(message.text())) cspViolations.push(message.text());
   });
 
-  test('厳しいCSPのもとで、CSP違反も外部への通信も起きずに計算できること', async ({ page, baseURL }) => {
-    const externalRequests: string[] = [];
-    const cspViolations: string[] = [];
-    const origin = new URL(baseURL!).origin;
+  return { outsideBase, failed, cspViolations };
+}
 
-    page.on('request', (request) => {
-      if (!request.url().startsWith(origin)) externalRequests.push(request.url());
+for (const target of TARGETS) {
+  test.describe(`VRAM計算機（${target.name}）`, () => {
+    test('JS未実行のHTMLに正規URL・タイトル・説明があり、アセットは相対パスで参照していること', async ({ request }) => {
+      const response = await request.get(target.url);
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('<html lang="ja">');
+      expect(html).toContain('<title>VRAM計算機 | ローカルLLMがGPUに収まるかの目安</title>');
+      expect(html).toContain('<link rel="canonical" href="https://circle-note.com/vram-calculator/"');
+      expect(html).toContain('<meta property="og:url" content="https://circle-note.com/vram-calculator/"');
+      expect(html).toMatch(/src="\.\/assets\/[^"]+\.js"/);
+      expect(html).not.toMatch(/(?:src|href)="\/(?!\/)/);
     });
-    page.on('console', (message) => {
-      if (/Content Security Policy|Refused to/i.test(message.text())) cspViolations.push(message.text());
+
+    test('JS・CSS・画像がすべてこのURLの配下から読み込まれ、CSP違反も外部への通信もなく計算できること', async ({ page }) => {
+      const log = recordRequests(page, target.url);
+
+      const response = await page.goto(target.url);
+      expect(response?.headers()['content-security-policy']).toContain("connect-src 'none'");
+      expect(response?.headers()['x-content-type-options']).toBe('nosniff');
+      expect(response?.headers()['referrer-policy']).toBe('no-referrer');
+
+      await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'fits');
+
+      await page.getByLabel('GPU', { exact: true }).selectOption('custom');
+      await page.getByLabel('ビデオメモリーの容量').fill('6');
+      await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'exceeds');
+      await expect(page.getByTestId('verdict')).toContainText('足りません');
+
+      const stylesheetLoaded = await page.evaluate(() =>
+        [...document.styleSheets].some((sheet) => sheet.href?.includes('/assets/') && sheet.cssRules.length > 0),
+      );
+      expect(stylesheetLoaded).toBe(true);
+
+      expect(log.failed).toEqual([]);
+      expect(log.outsideBase).toEqual([]);
+      expect(log.cspViolations).toEqual([]);
     });
 
-    const response = await page.goto(APP_PATH);
-    expect(response?.headers()['content-security-policy']).toContain("connect-src 'none'");
+    test('ロゴとfaviconがこのURLの配下から読み込まれること', async ({ page }) => {
+      await page.goto(target.url);
+      const logo = page.getByRole('img', { name: 'digi-garden' });
+      await expect(logo).toBeVisible();
+      const logo_ = await logo.evaluate((image: HTMLImageElement) => ({ src: image.src, width: image.naturalWidth }));
+      expect(logo_.src.startsWith(target.url)).toBe(true);
+      expect(logo_.width).toBeGreaterThan(0);
 
-    await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'fits');
+      const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) =>
+        links.map((link) => (link as HTMLLinkElement).href),
+      );
+      expect(iconHrefs.length).toBe(4);
+      for (const href of iconHrefs) {
+        expect(href.startsWith(target.url)).toBe(true);
+        expect((await page.request.get(href)).status()).toBe(200);
+      }
+    });
 
-    await page.getByLabel('GPU', { exact: true }).selectOption('custom');
-    await page.getByLabel('ビデオメモリーの容量').fill('6');
-    await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'exceeds');
-    await expect(page.getByTestId('verdict')).toContainText('足りません');
+    test('画面内リンクの移動先が正しいこと', async ({ page }) => {
+      await page.goto(target.url);
 
-    expect(cspViolations).toEqual([]);
-    expect(externalRequests).toEqual([]);
-  });
+      const hrefs = await page.locator('a[href]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
 
-  test('ロゴとfaviconが同じオリジンから読み込まれること', async ({ page }) => {
-    await page.goto(APP_PATH);
-    const logo = page.getByRole('img', { name: 'digi-garden' });
-    await expect(logo).toBeVisible();
-    const naturalWidth = await logo.evaluate((image: HTMLImageElement) => image.naturalWidth);
-    expect(naturalWidth).toBeGreaterThan(0);
+      // ページ内リンクは移動先の要素が存在する
+      for (const href of hrefs.filter((value) => value.startsWith('#'))) {
+        await expect(page.locator(href)).toHaveCount(1);
+      }
+      // ページ外へのリンクは https の絶対URLだけ（どちらのURLで開いても同じ場所へ行く）
+      const external = hrefs.filter((value) => !value.startsWith('#'));
+      expect([...new Set(external)].sort()).toEqual([...EXPECTED_EXTERNAL_LINKS].sort());
 
-    const favicon = await page.request.get(`${APP_PATH}favicon.svg`);
-    expect(favicon.status()).toBe(200);
-  });
-
-  test('キーボードだけで条件を変えられ、フォーカスが見えること', async ({ page }) => {
-    await page.goto(APP_PATH);
-    // スキップリンク → ヘッダーのリンク2つ → GPU
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: '本文へ移動' })).toBeFocused();
-    const gpu = page.getByLabel('GPU', { exact: true });
-    for (let i = 0; i < 5 && !(await gpu.evaluate((element) => element === document.activeElement)); i += 1) {
+      // スキップリンクで移動しても、このURLの配下にとどまる
       await page.keyboard.press('Tab');
-    }
-    await expect(gpu).toBeFocused();
-    const outline = await gpu.evaluate((element) => getComputedStyle(element).boxShadow);
-    expect(outline).not.toBe('none');
-
-    await page.getByLabel('モデル', { exact: true }).focus();
-    await page.keyboard.press('Tab'); // 量子化の形式
-    await page.keyboard.press('Tab'); // モデルファイルのサイズ
-    await page.keyboard.type('30');
-    await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'exceeds');
+      await expect(page.getByRole('link', { name: '本文へ移動' })).toBeFocused();
+      await page.keyboard.press('Enter');
+      expect(page.url()).toBe(`${target.url}#main`);
+    });
   });
+}
+
+test('CircleNote配下で / 直下のアセットを読みに行っていないこと（プロキシが404を返すパスを使わない）', async ({ request }) => {
+  // プロキシは /vram-calculator/ 以外を404にする。ルート直下を参照していればこのURLが使われ、上のテストで失敗する。
+  expect((await request.get(new URL('/assets/', CIRCLE_NOTE_URL).toString())).status()).toBe(404);
+});
+
+test('キーボードだけで条件を変えられ、フォーカスが見えること', async ({ page }) => {
+  await page.goto(PAGES_URL);
+  const gpu = page.getByLabel('GPU', { exact: true });
+  for (let i = 0; i < 6 && !(await gpu.evaluate((element) => element === document.activeElement)); i += 1) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(gpu).toBeFocused();
+  const ring = await gpu.evaluate((element) => getComputedStyle(element).boxShadow);
+  expect(ring).not.toBe('none');
+
+  await page.getByLabel('モデル', { exact: true }).focus();
+  await page.keyboard.press('Tab'); // 量子化の形式
+  await page.keyboard.press('Tab'); // モデルファイルのサイズ
+  await page.keyboard.type('30');
+  await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'exceeds');
 });
