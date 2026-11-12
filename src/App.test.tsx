@@ -13,7 +13,28 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: /VRAM計算機/ })).toBeInTheDocument();
     expect(verdict()).toHaveAttribute('data-verdict', 'fits');
     expect(within(verdict()).getByText('収まります')).toBeInTheDocument();
-    expect(within(screen.getByTestId('breakdown')).getByText('モデル本体')).toBeInTheDocument();
+    expect(within(screen.getByTestId('breakdown')).getByText('モデル本体（ollama list の実測値）')).toBeInTheDocument();
+  });
+
+  it('Gemma 4 12B / Q4_K_M ではモデル本体に ollama list の実測値（8.0GB = 7.5GiB）を使うこと', () => {
+    render(<App />);
+    const row = within(screen.getByTestId('breakdown')).getByText('モデル本体（ollama list の実測値）').parentElement!;
+    expect(row).toHaveTextContent('7.5 GB');
+  });
+
+  it('量子化を変えると推定に切り替わり、サイズを入力すると入力値を使うこと', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText('量子化の形式'), 'Q8_0');
+    expect(within(screen.getByTestId('breakdown')).getByText('モデル本体（パラメーター数からの推定）')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/モデルファイルのサイズ/), '13');
+    const row = within(screen.getByTestId('breakdown')).getByText('モデル本体（入力したサイズ）').parentElement!;
+    expect(row).toHaveTextContent('12.1 GB');
+  });
+
+  it('画面表示などで使われる分の初期値が1.0GBであること', () => {
+    render(<App />);
+    expect(screen.getByLabelText('画面表示やほかのアプリが使う分')).toHaveValue('1');
   });
 
   it('すべての入力欄にラベルが付いていること', () => {

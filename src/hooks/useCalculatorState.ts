@@ -89,8 +89,12 @@ export function validateField(name: FieldName, value: string): string | null {
   return null;
 }
 
+/** モデル本体の大きさを何から求めたか */
+export type WeightsSource = 'input' | 'measured' | 'estimated';
+
 export interface CalculatorResult {
   errors: Partial<Record<FieldName, string>>;
+  weightsSource: WeightsSource;
   estimate: VramEstimate | null;
   maxContext: number | null;
   modelMaxContext: number;
@@ -116,7 +120,7 @@ export function calculate(state: CalculatorState): CalculatorResult {
   const modelMaxContext = preset?.maxContext ?? Math.max(...CONTEXT_OPTIONS);
 
   if (Object.keys(errors).length > 0) {
-    return { errors, estimate: null, maxContext: null, modelMaxContext };
+    return { errors, weightsSource: 'estimated', estimate: null, maxContext: null, modelMaxContext };
   }
 
   const num = (value: string) => parseNumber(value) ?? 0;
@@ -129,7 +133,10 @@ export function calculate(state: CalculatorState): CalculatorResult {
     ? preset.attention
     : [{ layers: num(state.customLayers), kvHeads: num(state.customKvHeads), headDim: num(state.customHeadDim) }];
 
-  const fileSize = parseNumber(state.fileSize);
+  const userFileSize = parseNumber(state.fileSize);
+  const presetFile = preset?.ollamaFile && preset.ollamaFile.quantId === state.quantId ? preset.ollamaFile : undefined;
+  const fileSize = userFileSize ?? presetFile?.sizeGB ?? null;
+  const weightsSource: WeightsSource = userFileSize !== null ? 'input' : presetFile ? 'measured' : 'estimated';
   const input: Omit<VramInput, 'contextLength'> = {
     vramGiB,
     reservedGiB: num(state.reserved),
@@ -146,6 +153,7 @@ export function calculate(state: CalculatorState): CalculatorResult {
   const candidates = CONTEXT_OPTIONS.filter((value) => value <= modelMaxContext);
   return {
     errors,
+    weightsSource,
     estimate: estimateVram({ ...input, contextLength: state.context }),
     maxContext: maxFittingContext(input, candidates),
     modelMaxContext,

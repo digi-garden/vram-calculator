@@ -67,7 +67,7 @@ export const CUSTOM_GPU_ID = 'custom';
 export const DEFAULT_GPU_ID = 'rtx3060-12';
 
 /** 画面表示やほかのアプリが使うビデオメモリーの初期値（GiB） */
-export const DEFAULT_RESERVED_GIB = 0.5;
+export const DEFAULT_RESERVED_GIB = 1.0;
 
 /** 計算用バッファや実行環境が使う分の初期値（GiB） */
 export const DEFAULT_OVERHEAD_GIB = 1.0;

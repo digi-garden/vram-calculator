@@ -33,6 +33,11 @@ export interface ModelPreset {
    * 線形アテンション（Gated DeltaNet など）の層が持つ状態に使う。
    */
   fixedStateGiB?: number;
+  /**
+   * Ollama で配布されているファイルの実測サイズ（`ollama list` の SIZE、1GB = 1000^3 バイト）。
+   * 量子化の形式が ollamaQuantId のときは、パラメーター数からの推定の代わりにこの値を使う。
+   */
+  ollamaFile?: { sizeGB: number; quantId: string; measuredOn: string };
   /** 計算の前提として画面に出す補足 */
   notes: string[];
   sources: string[];
@@ -45,6 +50,8 @@ export const MODEL_PRESETS: ModelPreset[] = [
     ollamaName: 'gemma4:12b',
     paramsBillion: 12,
     maxContext: 262144,
+    // 2026-11-12、Ollama 0.40.15 の gemma4:12b（ID 6114515d63c1）で `ollama list` が 8.0 GB
+    ollamaFile: { sizeGB: 8.0, quantId: 'Q4_K_M', measuredOn: '2026年11月12日' },
     attention: [
       // 6層ごとに「スライディングウィンドウ5層＋全体を見る層1層」の繰り返し（48層中40層）
       { layers: 40, kvHeads: 8, headDim: 256, slidingWindow: 1024 },
@@ -52,6 +59,7 @@ export const MODEL_PRESETS: ModelPreset[] = [
       { layers: 8, kvHeads: 1, headDim: 512 },
     ],
     notes: [
+      '量子化がQ4_K_Mのときは、モデル本体の大きさに「ollama list」で実際に表示されたサイズ（8.0GB）を使います。パラメーター数からの推定（約6.8GB）より大きいためです。',
       '48層のうち40層は直近1,024トークンだけを見る層のため、コンテキスト長を伸ばしても会話の記憶はゆっくりしか増えません。',
       '全体を見る層はキーと値を共有する設計（attention_k_eq_v）ですが、実行環境が共有して保存するかは確認できていないため、多めに見積もるようにキーと値を別々に数えています。',
     ],
