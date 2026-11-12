@@ -5,14 +5,14 @@
 | 用途 | URL |
 |---|---|
 | 本番（CircleNote 配下） | `https://circle-note.com/vram-calculator/` |
-| Pages の独立URL | `https://<プロジェクト名>.pages.dev/` |
+| Pages の独立URL | `https://vram-calculator-244.pages.dev/` |
 
 circle-note.com では、ポータルと各アプリを別々の Cloudflare Pages プロジェクトで配信します。CircleNote の Router Worker が `/vram-calculator/` のプレフィックスを除去して、このプロジェクトの Pages に転送します。
 
 ```text
 https://circle-note.com/vram-calculator/assets/index-xxx.js
   └─ Router Worker（/vram-calculator を除去）
-       └─ https://<プロジェクト名>.pages.dev/assets/index-xxx.js
+       └─ https://vram-calculator-244.pages.dev/assets/index-xxx.js
 ```
 
 Cloudflare Pages へのデプロイと CircleNote への統合（Router Worker の設定）は、ポータル移行側で行います。このリポジトリからは、ほかのアプリや Router Worker を変更しません。
@@ -43,7 +43,7 @@ Cloudflare Pages へのデプロイと CircleNote への統合（Router Worker �
 | ビルド出力ディレクトリ | `dist` |
 | ルートディレクトリ | （空欄） |
 | 本番ブランチ | `main` |
-| 環境変数 `NODE_VERSION` | `20` |
+| 環境変数 `NODE_VERSION` | `22` |
 
 ## ビルド出力
 
