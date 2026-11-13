@@ -79,7 +79,7 @@ export default function App() {
                 value={state.reserved}
                 onChange={(value) => update('reserved', value)}
                 error={result.errors.reserved}
-                hint="モニターをつないでいるGPUでは、画面表示にも使われます。Windowsではタスクマネージャーの「パフォーマンス」→「GPU」の「専用GPUメモリ」で、モデルを読み込む前の使用量を確認できます。"
+                hint="モニターをつないでいるGPUでは、画面表示やブラウザーなどのアプリにも使われ、開いているアプリが多いと2GB近くになることもあります。モデルを読み込む前の使用量を、「nvidia-smi」か、Windowsのタスクマネージャーの「パフォーマンス」→「GPU」の「専用GPUメモリ」で確認して入力してください。"
               />
             </fieldset>
 
@@ -122,7 +122,7 @@ export default function App() {
                 value={state.fileSize}
                 onChange={(value) => update('fileSize', value)}
                 error={result.errors.fileSize}
-                hint="「ollama list」のSIZE欄の値を入れると、パラメーター数からの推定の代わりにこの値を使います。"
+                hint="「ollama list」のSIZE欄の値を入れると、この値でモデル本体の大きさを計算します。空欄のときは、実測値があるモデルは実測値を、ないモデルはパラメーター数からの推定を使います。"
               />
               {preset && (
                 <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700" aria-label="このモデルの計算の前提">
@@ -212,11 +212,14 @@ export default function App() {
             実際の使用量を確かめる方法
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-800">
-            <li>モデルに一度話しかけて、読み込まれた状態にします。</li>
             <li>
-              コマンドで「ollama ps」を実行します。SIZE欄が使用量、PROCESSOR欄が「100% GPU」ならすべてGPUで動いています。「20%/80% CPU/GPU」のように表示されたら、一部がCPUで動いています。
+              モデルを読み込む前に、コマンドで「nvidia-smi --query-gpu=memory.used,memory.total --format=csv」を実行し、GPU全体の使用量を控えます（NVIDIAのGPUの場合）。これが「画面表示やほかのアプリが使う分」の目安です。
             </li>
-            <li>NVIDIAのGPUでは「nvidia-smi」でも、GPU全体の使用量を確認できます。</li>
+            <li>モデルに一度話しかけて、読み込まれた状態にします。</li>
+            <li>もう一度同じコマンドを実行します。手順1との差が、モデルが使っている量です。</li>
+            <li>
+              「ollama ps」のPROCESSOR欄が「100% GPU」ならすべてGPUで動いています。「20%/80% CPU/GPU」のように表示されたら、一部がCPUで動いています。なお、Ollamaの版によってはSIZE欄にモデル本体が含まれず、実際より小さく表示されることがあるため、使用量の確認には手順1〜3の方法をおすすめします。
+            </li>
           </ol>
         </section>
 

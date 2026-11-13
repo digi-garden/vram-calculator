@@ -1,6 +1,12 @@
 import type { CalculatorResult } from '../hooks/useCalculatorState';
 import { formatGiB, type Verdict } from '../utils/vram';
 
+const WEIGHTS_SOURCE_TEXT: Record<CalculatorResult['weightsSource'], string> = {
+  input: '入力したサイズ',
+  measured: 'ollama list の実測値',
+  estimated: 'パラメーター数からの推定',
+};
+
 const VERDICT_TEXT: Record<Verdict, { title: string; body: string; mark: string; className: string }> = {
   fits: {
     title: '収まります',
@@ -77,7 +83,7 @@ function ResultBody({ result, context }: { result: CalculatorResult; context: nu
 
       <h3 className="mt-5 text-sm font-semibold text-slate-800">内訳</h3>
       <dl className="mt-2 divide-y divide-slate-200 text-sm" data-testid="breakdown">
-        <Row label="モデル本体" value={formatGiB(estimate.weightsGiB)} />
+        <Row label={`モデル本体（${WEIGHTS_SOURCE_TEXT[result.weightsSource]}）`} value={formatGiB(estimate.weightsGiB)} />
         <Row label={`会話の記憶（KVキャッシュ、${context.toLocaleString('ja-JP')}トークン分）`} value={formatGiB(estimate.kvCacheGiB)} />
         {estimate.fixedStateGiB > 0 && <Row label="線形アテンションの状態" value={formatGiB(estimate.fixedStateGiB)} />}
         <Row label="計算用バッファなど" value={formatGiB(estimate.overheadGiB)} />
