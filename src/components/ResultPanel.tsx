@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { CalculatorResult } from '../hooks/useCalculatorState';
 import { formatGiB, type Verdict } from '../utils/vram';
 
@@ -33,10 +34,10 @@ export function ResultPanel({ result, context }: { result: CalculatorResult; con
 
   return (
     <section aria-labelledby="result-heading" className="rounded-lg border border-slate-300 bg-white p-5 shadow-sm">
-      <h2 id="result-heading" className="text-lg font-bold text-slate-900">
+      <h2 id="result-heading" tabIndex={-1} className="text-lg font-bold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-main">
         計算結果
       </h2>
-      <div aria-live="polite" aria-atomic="true" className="mt-3">
+      <div className="mt-3">
         {!estimate ? (
           <p className="text-slate-700">入力内容を確認してください。赤字の項目を直すと計算します。</p>
         ) : (
@@ -99,19 +100,67 @@ function ResultBody({ result, context }: { result: CalculatorResult; context: nu
   );
 }
 
+/** 読み上げ用の短い文。判定と、使う量／使える容量だけを伝える */
+export function announcementText(result: CalculatorResult): string {
+  const { estimate } = result;
+  if (!estimate) return '入力内容を確認してください。';
+  return `計算結果：${VERDICT_TEXT[estimate.verdict].title}。使う量 ${formatGiB(estimate.totalGiB)}、使える容量 ${formatGiB(estimate.availableGiB)}。`;
+}
+
+/**
+ * 結果が変わったことをスクリーンリーダーに伝える、画面には見えない領域。
+ * iOS の VoiceOver は、選択肢の画面を閉じている最中の変化を読み上げないことがあるため、
+ * 変化のあと少し待ってから文を差し替える。最初の表示では読み上げない。
+ */
+export function ResultAnnouncer({ result, delayMs = 700 }: { result: CalculatorResult; delayMs?: number }) {
+  const text = announcementText(result);
+  const [announced, setAnnounced] = useState('');
+  const isFirst = useRef(true);
+
+  useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => setAnnounced(text), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [text, delayMs]);
+
+  return (
+    <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="result-announcer">
+      {announced}
+    </p>
+  );
+}
+
 /**
  * スマートフォンなど結果欄が入力欄の下に来る画面幅で、画面下に結果の要約を出す。
- * 読み上げは本体の結果欄で行うため、こちらは支援技術から隠す。
+ * スクリーンリーダーでは「計算結果へ移動」のリンクとして読まれ、押すと結果欄の見出しへ移動する。
  */
 export function MobileSummary({ result }: { result: CalculatorResult }) {
   const { estimate } = result;
+  const label = estimate
+    ? `計算結果へ移動。判定：${VERDICT_TEXT[estimate.verdict].title}`
+    : '計算結果へ移動。入力内容を確認してください';
+
+  const moveToResult = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const heading = document.getElementById('result-heading');
+    heading?.scrollIntoView({ block: 'start' });
+    heading?.focus({ preventScroll: true });
+  };
+
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-300 bg-white/95 px-4 py-2 shadow-[0_-2px_8px_rgba(0,0,0,0.08)] lg:hidden"
-      aria-hidden="true"
       data-testid="mobile-summary"
     >
-      <a href="#result-heading" tabIndex={-1} className="flex items-center justify-between gap-3 text-sm">
+      <a
+        href="#result-heading"
+        onClick={moveToResult}
+        aria-label={label}
+        className="flex min-h-[44px] items-center justify-between gap-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-main"
+      >
         {estimate ? (
           <>
             <span className={`font-bold ${estimate.verdict === 'exceeds' ? 'text-red-800' : estimate.verdict === 'tight' ? 'text-amber-900' : 'text-brand-main'}`}>
