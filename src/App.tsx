@@ -233,6 +233,31 @@ export default function App() {
             <li>モデルの構成は公式に公開されている config.json の値を使っています。</li>
           </ul>
         </section>
+
+        <section id="privacy" aria-labelledby="privacy-heading" className="mt-8 max-w-3xl">
+          <h2 id="privacy-heading" className="text-xl font-bold text-slate-900">
+            安全性とプライバシー
+          </h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-800">
+            <li>
+              計算はブラウザーの中だけで行い、入力した内容（GPU、モデル、数値など）を外部に送信しません。ページのセキュリティ設定（Content Security Policy）で、このページから外部への通信を禁止しています。
+            </li>
+            <li>
+              入力した内容は保存しません。ページを閉じたり再読み込みしたりすると、初期値に戻ります。Cookieや、ブラウザーにデータを保存する機能（localStorageなど）は使っていません。
+            </li>
+            <li>アクセス解析や広告のプログラムは組み込んでいません。</li>
+            <li>
+              ページの配信には Cloudflare を利用しています。通信の過程で、Cloudflare がIPアドレスなどの接続情報を処理する場合があります。また、ページの読み込みに失敗したときなどに、ブラウザーが Cloudflare へ通信状況を報告する仕組み（Network Error Logging）が設定されています。この報告に、入力した内容は含まれません。
+            </li>
+            <li>
+              digi-garden 全体での情報の取り扱いは、
+              <a href="https://digi-garden.com/privacy/" className="text-brand-main underline underline-offset-2">
+                プライバシーポリシー
+              </a>
+              をご確認ください。
+            </li>
+          </ul>
+        </section>
       </main>
 
       <footer className="mt-12 border-t border-slate-200 bg-white">
@@ -245,6 +270,11 @@ export default function App() {
           </p>
           <nav aria-label="関連情報">
             <ul className="flex flex-wrap gap-4">
+              <li>
+                <a href="#privacy" className="text-brand-main underline underline-offset-2">
+                  安全性とプライバシー
+                </a>
+              </li>
               <li>
                 <a href="https://digi-garden.com/privacy/" className="text-brand-main underline underline-offset-2">
                   プライバシーポリシー
