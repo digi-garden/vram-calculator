@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from './App';
@@ -103,5 +103,24 @@ describe('App', () => {
     expect(within(section).getByText(/Network Error Logging/)).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: '関連情報' });
     expect(within(nav).getByRole('link', { name: '安全性とプライバシー' })).toHaveAttribute('href', '#privacy');
+  });
+
+  it('結果が変わると、少し待ってから読み上げ用の領域に判定と使用量が入ること（最初の表示では空）', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const status = screen.getByTestId('result-announcer');
+    expect(status).toHaveAttribute('role', 'status');
+    expect(status).toBeEmptyDOMElement();
+    await user.selectOptions(screen.getByLabelText('GPU'), 'rtx4060-8');
+    await waitFor(() => expect(status).toHaveTextContent(/^計算結果：足りません。使う量 \d+\.\d GB、使える容量 7\.0 GB。$/), { timeout: 2000 });
+  });
+
+  it('画面下の要約は、結果へ移動するリンクとして読み上げられること', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const link = screen.getByRole('link', { name: '計算結果へ移動。判定：収まります' });
+    expect(link).toHaveAttribute('href', '#result-heading');
+    await user.click(link);
+    expect(screen.getByRole('heading', { name: '計算結果' })).toHaveFocus();
   });
 });

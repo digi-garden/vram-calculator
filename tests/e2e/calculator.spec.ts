@@ -136,3 +136,32 @@ test('キーボードだけで条件を変えられ、フォーカスが見え�
   await page.keyboard.type('30');
   await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'exceeds');
 });
+
+test.describe('スマートフォン幅', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('結果が変わると読み上げ用の領域に判定が入り、画面下の要約から結果へ移動でき、ページをスクロールできること', async ({ page }) => {
+    await page.goto(PAGES_URL);
+    const status = page.getByRole('status');
+    await expect(status).toBeEmpty();
+
+    await page.getByLabel('GPU', { exact: true }).selectOption('rtx4060-8');
+    await expect(status).toHaveText(/^計算結果：足りません。/);
+
+    const summary = page.getByRole('link', { name: /^計算結果へ移動。判定：足りません/ });
+    await expect(summary).toBeVisible();
+    await summary.click();
+    await expect(page.getByRole('heading', { name: '計算結果' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: '計算結果' })).toBeInViewport();
+
+    // ページの一番下（フッター）までスクロールでき、要約の帯に隠れないこと
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const footerLink = page.getByRole('link', { name: 'お問い合わせ' });
+    await expect(footerLink).toBeInViewport();
+    const [footerBox, barBox] = await Promise.all([
+      footerLink.boundingBox(),
+      page.getByTestId('mobile-summary').boundingBox(),
+    ]);
+    expect(footerBox!.y + footerBox!.height).toBeLessThanOrEqual(barBox!.y);
+  });
+});

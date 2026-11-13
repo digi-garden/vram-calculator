@@ -1,5 +1,5 @@
 import { NumberField, SelectField } from './components/Fields';
-import { MobileSummary, ResultPanel } from './components/ResultPanel';
+import { MobileSummary, ResultAnnouncer, ResultPanel } from './components/ResultPanel';
 import { CUSTOM_MODEL_ID, MODEL_PRESETS } from './data/models';
 import { CONTEXT_OPTIONS, CUSTOM_GPU_ID, GPU_OPTIONS, KV_CACHE_OPTIONS, QUANT_OPTIONS } from './data/options';
 import { useCalculatorState } from './hooks/useCalculatorState';
@@ -289,6 +289,7 @@ export default function App() {
           </nav>
         </div>
       </footer>
+      <ResultAnnouncer result={result} />
       <MobileSummary result={result} />
     </div>
   );
