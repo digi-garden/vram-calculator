@@ -80,7 +80,8 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 
 ## ライセンス・権利表記
 
-- ソースコード: 利用条件は未定です（公開前に決めます）
+- アプリの利用条件: digi-garden の共通の[利用規約](https://digi-garden.com/terms/)と[プライバシーポリシー](https://digi-garden.com/privacy/)が適用されます
+- ソースコード: 非公開です。オープンソースのライセンスは付けていません。著作権は digi-garden に帰属し、許可なく複製・改変・再配布することはできません
 - ロゴ・favicon（`public/brand/`、`public/favicon*`、`public/apple-touch-icon.png`）: デジガーデンの正式ブランドアセットです。brand-assets リポジトリから変更せずにコピーしています
 - 依存ライブラリ: `package-lock.json` を参照してください。配布物に含まれるのは React と React DOM（MIT License）です
 
