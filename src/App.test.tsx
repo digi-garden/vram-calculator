@@ -94,4 +94,14 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '入力をリセット' }));
     expect(screen.getByLabelText('GPU')).toHaveValue('rtx3060-12');
   });
+
+  it('安全性とプライバシーの節があり、フッターからページ内リンクで移動できること', () => {
+    render(<App />);
+    const section = screen.getByRole('region', { name: '安全性とプライバシー' });
+    expect(section).toHaveAttribute('id', 'privacy');
+    expect(within(section).getByText(/外部に送信しません/)).toBeInTheDocument();
+    expect(within(section).getByText(/Network Error Logging/)).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: '関連情報' });
+    expect(within(nav).getByRole('link', { name: '安全性とプライバシー' })).toHaveAttribute('href', '#privacy');
+  });
 });
