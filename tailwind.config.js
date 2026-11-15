@@ -1,29 +1,30 @@
 /** @type {import('tailwindcss').Config} */
-// CircleNote semantic theme. See brand-assets guidelines/circlenote-design-guidelines-v1.0.md.
+// CircleNote semantic theme. Hex values enable Tailwind v3 opacity classes (e.g. bg-cn-surface/60).
+// See brand-assets guidelines/circlenote-design-guidelines-v1.0.md.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
         cn: {
-          bg: 'var(--cn-bg)',
-          'bg-glow': 'var(--cn-bg-glow)',
-          surface: 'var(--cn-surface)',
-          border: 'var(--cn-border)',
-          'border-strong': 'var(--cn-border-strong)',
-          text: 'var(--cn-text)',
-          'text-muted': 'var(--cn-text-muted)',
-          'text-subtle': 'var(--cn-text-subtle)',
-          accent: 'var(--cn-accent)',
-          'accent-hover': 'var(--cn-accent-hover)',
-          'accent-border': 'var(--cn-accent-border)',
-          'on-accent': 'var(--cn-on-accent)',
-          link: 'var(--cn-link)',
-          focus: 'var(--cn-focus)',
-          apricot: 'var(--cn-apricot)',
-          warning: 'var(--cn-warning)',
-          error: 'var(--cn-error)',
-          success: 'var(--cn-success)',
+          bg: '#071318',
+          'bg-glow': '#123039',
+          surface: '#0F2329',
+          border: '#29464D',
+          'border-strong': '#45656A',
+          text: '#E5EEF0',
+          'text-muted': '#B8C8CC',
+          'text-subtle': '#8FA5AA',
+          accent: '#79D6CA',
+          'accent-hover': '#9CE5DC',
+          'accent-border': '#34786E',
+          'on-accent': '#071318',
+          link: '#B2EEE6',
+          focus: '#E5EEF0',
+          apricot: '#F29A65',
+          warning: '#F5C477',
+          error: '#FFB4AB',
+          success: '#79D6CA',
         },
       },
     },
