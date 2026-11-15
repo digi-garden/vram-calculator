@@ -68,3 +68,12 @@ jobs:
         run: npm run test:e2e
         env:
           CI: "true"
+
+      - name: Preserve CircleNote 1280px layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: circlenote-layout-vram-calculator-${{ github.sha }}
+          path: test-results/circlenote-layout/*.png
+          if-no-files-found: warn
+          retention-days: 14
