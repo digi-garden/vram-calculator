@@ -19,15 +19,22 @@ export default function App() {
       >
         本文へ移動
       </a>
-      <CircleNoteHeader toolName="VRAM Calculator" />
+      <CircleNoteHeader toolName="VRAM Calculator" description="ローカルLLMのVRAM必要量を見積もる計算機" />
 
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-cn-text sm:text-3xl">
-          VRAM計算機
-          <span className="ml-2 inline-block h-2 w-2 rounded-full bg-cn-apricot align-middle" aria-hidden="true" />
-        </h1>
-        <p className="mt-2 max-w-3xl text-cn-text-muted">
-          ローカルLLMを動かすときに、GPUのビデオメモリー（VRAM）に収まるかの目安を計算します。計算はこのページの中だけで行い、入力した内容を外部に送信しません。
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        <div role="region" aria-label="プライバシーと利用案内" className="rounded-lg border border-cn-accent-border bg-cn-surface px-4 py-3 text-sm text-cn-success">
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+            <div className="flex items-start gap-2">
+              <span aria-hidden="true" className="font-bold">✓</span>
+              <p>計算はこのページの中だけで行い、入力した内容を外部に送信しません。</p>
+            </div>
+            <a href="#privacy" className="cn-shell-link rounded text-cn-link underline underline-offset-2 hover:text-cn-accent-hover">
+              安全性とプライバシーについて詳しく見る
+            </a>
+          </div>
+        </div>
+        <p className="mt-4 text-cn-text-muted">
+          ローカルLLMを動かすときに、GPUのビデオメモリー（VRAM）に収まるかの目安を計算します。
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -180,7 +187,8 @@ export default function App() {
           </div>
         </div>
 
-        <section aria-labelledby="how-heading" className="mt-10 max-w-3xl">
+        <div className="mt-10 rounded-xl border border-cn-border bg-cn-surface p-5 shadow-sm sm:p-6">
+        <section aria-labelledby="how-heading" className="max-w-none">
           <h2 id="how-heading" className="text-xl font-bold text-cn-text">
             計算のしかた
           </h2>
@@ -198,7 +206,7 @@ export default function App() {
           </ul>
         </section>
 
-        <section aria-labelledby="check-heading" className="mt-8 max-w-3xl">
+        <section aria-labelledby="check-heading" className="mt-8 max-w-none">
           <h2 id="check-heading" className="text-xl font-bold text-cn-text">
             実際の使用量を確かめる方法
           </h2>
@@ -214,7 +222,7 @@ export default function App() {
           </ol>
         </section>
 
-        <section aria-labelledby="note-heading" className="mt-8 max-w-3xl">
+        <section aria-labelledby="note-heading" className="mt-8 max-w-none">
           <h2 id="note-heading" className="text-xl font-bold text-cn-text">
             ご注意
           </h2>
@@ -225,7 +233,7 @@ export default function App() {
           </ul>
         </section>
 
-        <section id="privacy" aria-labelledby="privacy-heading" className="mt-8 max-w-3xl">
+        <section id="privacy" aria-labelledby="privacy-heading" className="mt-8 max-w-none">
           <h2 id="privacy-heading" className="text-xl font-bold text-cn-text">
             安全性とプライバシー
           </h2>
@@ -248,7 +256,8 @@ export default function App() {
               をご確認ください。
             </li>
           </ul>
-        </section>
+        </section>        </div>
+
       </main>
 
       <CircleNoteFooter
