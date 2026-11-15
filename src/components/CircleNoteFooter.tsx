@@ -17,6 +17,8 @@ export interface CircleNoteFooterProps {
   year?: number;
 }
 
+const policyOrder = ["安全性とプライバシー","OSSライセンス","利用規約","プライバシーポリシー","お問い合わせ"] as const;
+
 const tools: ReadonlyArray<{ id: CircleNoteToolId; label: string; href: string }> = [
   { id: 'mask-unmask', label: 'Mask & Unmask', href: '/mask-unmask/' },
   { id: 'context-packer', label: 'Context-Packer', href: '/context-packer/' },
@@ -28,10 +30,15 @@ export function CircleNoteFooter({
   policyLinks = [],
   year = 2026,
 }: CircleNoteFooterProps) {
+  const sortedPolicyLinks = [...policyLinks].sort((a, b) => {
+    const aRank = policyOrder.findIndex((name) => a.label.startsWith(name));
+    const bRank = policyOrder.findIndex((name) => b.label.startsWith(name));
+    return (aRank === -1 ? policyOrder.length : aRank) - (bRank === -1 ? policyOrder.length : bRank);
+  });
   const linkClass = 'cn-shell-link rounded-sm text-cn-link underline underline-offset-2 hover:text-cn-accent-hover';
   return (
     <footer className="border-t border-cn-border px-4 py-6 text-center text-sm text-cn-text-muted sm:px-6">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-3">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:px-6">
         <nav aria-label="CircleNoteの他のツール" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
           {tools.filter((tool) => tool.id !== currentTool).map((tool) => (
             <a key={tool.id} href={tool.href} className={linkClass}>{tool.label}</a>
@@ -39,7 +46,7 @@ export function CircleNoteFooter({
         </nav>
         {policyLinks.length > 0 && (
           <nav aria-label="利用規約・プライバシー等" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            {policyLinks.map((item, index) =>
+            {sortedPolicyLinks.map((item, index) =>
               item.disabled || !item.href ? (
                 <span key={index} aria-disabled="true" className="text-cn-text-subtle">{item.label}</span>
               ) : (
