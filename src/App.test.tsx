@@ -123,4 +123,11 @@ describe('App', () => {
     await user.click(link);
     expect(screen.getByRole('heading', { name: '計算結果' })).toHaveFocus();
   });
+
+  it('計算のしかたに、実測で確認した範囲と差の大きさが書かれていること', () => {
+    render(<App />);
+    const section = screen.getByRole('region', { name: '計算のしかた' });
+    expect(within(section).getByText(/コンテキスト長4,096〜131,072の8通りを実測したところ、計算結果との差は0.4GB以内でした/)).toBeInTheDocument();
+    expect(within(section).getByText(/ほかのGPUやモデルでは確認していません/)).toBeInTheDocument();
+  });
 });
