@@ -10,7 +10,8 @@ function verdict() {
 describe('App', () => {
   it('初期表示で RTX 3060 12GB / Gemma 4 12B の結果が「収まります」と文字で表示されること', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1, name: /VRAM計算機/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'VRAM Calculator' })).toBeInTheDocument();
+    expect(screen.getByText('ローカルLLMのVRAM必要量を見積もる計算機')).toBeInTheDocument();
     expect(verdict()).toHaveAttribute('data-verdict', 'fits');
     expect(within(verdict()).getByText('収まります')).toBeInTheDocument();
     expect(within(screen.getByTestId('breakdown')).getByText('モデル本体（ollama list の実測値）')).toBeInTheDocument();
@@ -101,8 +102,10 @@ describe('App', () => {
     expect(section).toHaveAttribute('id', 'privacy');
     expect(within(section).getByText(/外部に送信しません/)).toBeInTheDocument();
     expect(within(section).getByText(/Network Error Logging/)).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: '関連情報' });
+    const nav = screen.getByRole('navigation', { name: '利用規約・プライバシー等' });
     expect(within(nav).getByRole('link', { name: '安全性とプライバシー' })).toHaveAttribute('href', '#privacy');
+    expect(screen.getByRole('link', { name: 'digi-garden' })).toHaveAttribute('href', 'https://digi-garden.com/');
+    expect(screen.getByRole('link', { name: 'CircleNote' })).toHaveAttribute('href', '/');
   });
 
   it('結果が変わると、少し待ってから読み上げ用の領域に判定と使用量が入ること（最初の表示では空）', async () => {

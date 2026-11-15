@@ -13,19 +13,19 @@ const VERDICT_TEXT: Record<Verdict, { title: string; body: string; mark: string;
     title: '収まります',
     body: 'すべてGPUで動く見込みです。',
     mark: '○',
-    className: 'border-brand-main bg-white text-brand-main',
+    className: 'border-cn-accent bg-cn-surface text-cn-accent',
   },
   tight: {
     title: 'ぎりぎりです',
     body: '収まる計算ですが、余裕がほとんどありません。ほかのアプリを閉じるか、コンテキスト長を短くすると安心です。',
     mark: '△',
-    className: 'border-amber-700 bg-amber-50 text-amber-900',
+    className: 'border-cn-warning bg-cn-surface text-cn-warning',
   },
   exceeds: {
     title: '足りません',
     body: '入りきらない分はCPUとメインメモリーで動くため、回答が遅くなります。',
     mark: '×',
-    className: 'border-red-700 bg-red-50 text-red-800',
+    className: 'border-cn-error bg-cn-surface text-cn-error',
   },
 };
 
@@ -33,13 +33,13 @@ export function ResultPanel({ result, context }: { result: CalculatorResult; con
   const { estimate } = result;
 
   return (
-    <section aria-labelledby="result-heading" className="rounded-lg border border-slate-300 bg-white p-5 shadow-sm">
-      <h2 id="result-heading" tabIndex={-1} className="text-lg font-bold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-main">
+    <section aria-labelledby="result-heading" className="rounded-lg border border-cn-border bg-cn-surface p-5 shadow-sm">
+      <h2 id="result-heading" tabIndex={-1} className="text-lg font-bold text-cn-text focus:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-[3px] focus-visible:ring-offset-cn-bg focus-visible:ring-cn-focus">
         計算結果
       </h2>
       <div className="mt-3">
         {!estimate ? (
-          <p className="text-slate-700">入力内容を確認してください。赤字の項目を直すと計算します。</p>
+          <p className="text-cn-text-muted">入力内容を確認してください。赤字の項目を直すと計算します。</p>
         ) : (
           <ResultBody result={result} context={context} />
         )}
@@ -71,19 +71,19 @@ function ResultBody({ result, context }: { result: CalculatorResult; context: nu
         )}
       </div>
 
-      <p className="mt-4 text-sm text-slate-800">
+      <p className="mt-4 text-sm text-cn-text">
         使う量 <strong className="text-base">{formatGiB(estimate.totalGiB)}</strong> ／ 使える容量{' '}
         <strong className="text-base">{formatGiB(estimate.availableGiB)}</strong>
       </p>
-      <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+      <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-cn-border" aria-hidden="true">
         <div
-          className={`h-full rounded-full ${estimate.verdict === 'exceeds' ? 'bg-red-700' : 'bg-brand-main'}`}
+          className={`h-full rounded-full ${estimate.verdict === 'exceeds' ? 'bg-cn-error' : 'bg-cn-accent'}`}
           style={{ width: `${Math.round(usedRatio * 100)}%` }}
         />
       </div>
 
-      <h3 className="mt-5 text-sm font-semibold text-slate-800">内訳</h3>
-      <dl className="mt-2 divide-y divide-slate-200 text-sm" data-testid="breakdown">
+      <h3 className="mt-5 text-sm font-semibold text-cn-text">内訳</h3>
+      <dl className="mt-2 divide-y divide-cn-border text-sm" data-testid="breakdown">
         <Row label={`モデル本体（${WEIGHTS_SOURCE_TEXT[result.weightsSource]}）`} value={formatGiB(estimate.weightsGiB)} />
         <Row label={`会話の記憶（KVキャッシュ、${context.toLocaleString('ja-JP')}トークン分）`} value={formatGiB(estimate.kvCacheGiB)} />
         {estimate.fixedStateGiB > 0 && <Row label="線形アテンションの状態" value={formatGiB(estimate.fixedStateGiB)} />}
@@ -91,7 +91,7 @@ function ResultBody({ result, context }: { result: CalculatorResult; context: nu
         <Row label="合計" value={formatGiB(estimate.totalGiB)} strong />
       </dl>
 
-      <p className="mt-4 text-sm text-slate-800" data-testid="max-context">
+      <p className="mt-4 text-sm text-cn-text" data-testid="max-context">
         {result.maxContext === null
           ? 'この設定では、選べるどのコンテキスト長でも収まりません。量子化を小さくするか、モデルを小さくしてください。'
           : `このGPUで収まるコンテキスト長の目安：${result.maxContext.toLocaleString('ja-JP')}トークンまで`}
@@ -152,27 +152,27 @@ export function MobileSummary({ result }: { result: CalculatorResult }) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-300 bg-white/95 px-4 py-2 shadow-[0_-2px_8px_rgba(0,0,0,0.08)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-cn-border bg-cn-surface px-4 py-2 shadow-[0_-2px_8px_rgba(0,0,0,0.08)] lg:hidden"
       data-testid="mobile-summary"
     >
       <a
         href="#result-heading"
         onClick={moveToResult}
         aria-label={label}
-        className="flex min-h-[44px] items-center justify-between gap-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-main"
+        className="flex min-h-[44px] items-center justify-between gap-3 text-sm focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-cn-focus"
       >
         {estimate ? (
           <>
-            <span className={`font-bold ${estimate.verdict === 'exceeds' ? 'text-red-800' : estimate.verdict === 'tight' ? 'text-amber-900' : 'text-brand-main'}`}>
+            <span className={`font-bold ${estimate.verdict === 'exceeds' ? 'text-cn-error' : estimate.verdict === 'tight' ? 'text-cn-warning' : 'text-cn-accent'}`}>
               {VERDICT_TEXT[estimate.verdict].mark} {VERDICT_TEXT[estimate.verdict].title}
             </span>
-            <span className="tabular-nums text-slate-800">
+            <span className="tabular-nums text-cn-text">
               {formatGiB(estimate.totalGiB)} ／ {formatGiB(estimate.availableGiB)}
             </span>
-            <span className="text-brand-main underline underline-offset-2">結果を見る</span>
+            <span className="text-cn-accent underline underline-offset-2">結果を見る</span>
           </>
         ) : (
-          <span className="text-slate-700">入力内容を確認してください。</span>
+          <span className="text-cn-text-muted">入力内容を確認してください。</span>
         )}
       </a>
     </div>
@@ -182,8 +182,8 @@ export function MobileSummary({ result }: { result: CalculatorResult }) {
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
-      <dt className={strong ? 'font-semibold text-slate-900' : 'text-slate-700'}>{label}</dt>
-      <dd className={`shrink-0 tabular-nums ${strong ? 'font-semibold text-slate-900' : 'text-slate-900'}`}>{value}</dd>
+      <dt className={strong ? 'font-semibold text-cn-text' : 'text-cn-text-muted'}>{label}</dt>
+      <dd className={`shrink-0 tabular-nums ${strong ? 'font-semibold text-cn-text' : 'text-cn-text'}`}>{value}</dd>
     </div>
   );
 }

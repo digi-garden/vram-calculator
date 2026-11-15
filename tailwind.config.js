@@ -1,17 +1,30 @@
 /** @type {import('tailwindcss').Config} */
-// 色はデジガーデン ブランドガイドライン v1.0 の正式4色を使う。
-// アプリコットはオフホワイト上で文字に使えるコントラストがない（約2.1:1）ため、
-// 小さな装飾にだけ使う。
+// CircleNote semantic theme. Hex values enable Tailwind v3 opacity classes (e.g. bg-cn-surface/60).
+// See brand-assets guidelines/circlenote-design-guidelines-v1.0.md.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        brand: {
-          main: '#216B73', // ブルーグリーン（文字・ボタン。オフホワイト上で約5.9:1）
-          accent: '#F29A65', // アプリコット（小さなアクセントのみ）
-          bg: '#FAFAF8', // オフホワイト
-          dark: '#153F44', // ダークブルーグリーン
+        cn: {
+          bg: '#071318',
+          'bg-glow': '#123039',
+          surface: '#0F2329',
+          border: '#29464D',
+          'border-strong': '#45656A',
+          text: '#E5EEF0',
+          'text-muted': '#B8C8CC',
+          'text-subtle': '#8FA5AA',
+          accent: '#79D6CA',
+          'accent-hover': '#9CE5DC',
+          'accent-border': '#34786E',
+          'on-accent': '#071318',
+          link: '#B2EEE6',
+          focus: '#E5EEF0',
+          apricot: '#F29A65',
+          warning: '#F5C477',
+          error: '#FFB4AB',
+          success: '#79D6CA',
         },
       },
     },

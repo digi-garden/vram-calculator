@@ -11,7 +11,9 @@ const TARGETS = [
 
 const EXPECTED_EXTERNAL_LINKS = [
   'https://digi-garden.com/',
-  'https://circle-note.com/',
+  '/',
+  '/mask-unmask/',
+  '/context-packer/',
   'https://digi-garden.com/privacy/',
   'https://digi-garden.com/contact/',
 ];
@@ -75,14 +77,14 @@ for (const target of TARGETS) {
       expect(log.cspViolations).toEqual([]);
     });
 
-    test('ロゴとfaviconがこのURLの配下から読み込まれること', async ({ page }) => {
+    test('提供元は文字リンクで表示しfaviconをこのURL配下から読み込むこと', async ({ page }) => {
       await page.goto(target.url);
-      const logo = page.getByRole('img', { name: 'digi-garden' });
-      await expect(logo).toBeVisible();
-      const logo_ = await logo.evaluate((image: HTMLImageElement) => ({ src: image.src, width: image.naturalWidth }));
-      expect(logo_.src.startsWith(target.url)).toBe(true);
-      expect(logo_.width).toBeGreaterThan(0);
-
+      const attribution = page.getByRole('contentinfo').getByText('by digi-garden');
+      await expect(attribution).toBeVisible();
+      await expect(page.getByRole('contentinfo').getByRole('link', { name: 'digi-garden' }))
+        .toHaveAttribute('href', 'https://digi-garden.com/');
+      await expect(page.getByRole('banner').getByRole('link', { name: 'CircleNote' }))
+        .toHaveAttribute('href', '/');
       const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) =>
         links.map((link) => (link as HTMLLinkElement).href),
       );
@@ -102,7 +104,7 @@ for (const target of TARGETS) {
       for (const href of hrefs.filter((value) => value.startsWith('#'))) {
         await expect(page.locator(href)).toHaveCount(1);
       }
-      // ページ外へのリンクは https の絶対URLだけ（どちらのURLで開いても同じ場所へ行く）
+      // 外部リンクは既存のHTTPS URL、CircleNote内リンクは共通シェル指定のルート相対パス
       const external = hrefs.filter((value) => !value.startsWith('#'));
       expect([...new Set(external)].sort()).toEqual([...EXPECTED_EXTERNAL_LINKS].sort());
 
