@@ -189,10 +189,10 @@ export default function App() {
 
         <div className="mt-10 rounded-xl border border-cn-border bg-cn-surface p-5 shadow-sm sm:p-6">
         <section aria-labelledby="how-heading" className="max-w-none">
-          <h2 id="how-heading" className="text-xl font-bold text-cn-text">
+          <h2 id="how-heading" className="text-lg font-bold text-cn-text">
             計算のしかた
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-cn-text">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-cn-text">
             <li>
               <strong>モデル本体</strong>：パラメーター数 × 量子化の形式ごとの1パラメーターあたりのビット数 ÷ 8。ビット数は llama.cpp が公開している実測値を使っています。
             </li>
@@ -207,10 +207,10 @@ export default function App() {
         </section>
 
         <section aria-labelledby="check-heading" className="mt-8 max-w-none">
-          <h2 id="check-heading" className="text-xl font-bold text-cn-text">
+          <h2 id="check-heading" className="text-lg font-bold text-cn-text">
             実際の使用量を確かめる方法
           </h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-cn-text">
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-cn-text">
             <li>
               モデルを読み込む前に、コマンドで「nvidia-smi --query-gpu=memory.used,memory.total --format=csv」を実行し、GPU全体の使用量を控えます（NVIDIAのGPUの場合）。これが「画面表示やほかのアプリが使う分」の目安です。
             </li>
@@ -223,10 +223,10 @@ export default function App() {
         </section>
 
         <section aria-labelledby="note-heading" className="mt-8 max-w-none">
-          <h2 id="note-heading" className="text-xl font-bold text-cn-text">
+          <h2 id="note-heading" className="text-lg font-bold text-cn-text">
             ご注意
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-cn-text">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-cn-text">
             <li>計算結果は目安です。実行環境のバージョン、GPUの種類、設定によって実際の使用量は変わります。</li>
             <li>画像を読み込む機能を使うと、そのための領域が追加で必要になる場合があります。</li>
             <li>モデルの構成は公式に公開されている config.json の値を使っています。</li>
@@ -234,10 +234,10 @@ export default function App() {
         </section>
 
         <section id="privacy" aria-labelledby="privacy-heading" className="mt-8 max-w-none">
-          <h2 id="privacy-heading" className="text-xl font-bold text-cn-text">
+          <h2 id="privacy-heading" className="text-lg font-bold text-cn-text">
             安全性とプライバシー
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-cn-text">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-cn-text">
             <li>
               計算はブラウザーの中だけで行い、入力した内容（GPU、モデル、数値など）を外部に送信しません。ページのセキュリティ設定（Content Security Policy）で、このページから外部への通信を禁止しています。
             </li>
