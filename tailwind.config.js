@@ -1,17 +1,29 @@
 /** @type {import('tailwindcss').Config} */
-// 色はデジガーデン ブランドガイドライン v1.0 の正式4色を使う。
-// アプリコットはオフホワイト上で文字に使えるコントラストがない（約2.1:1）ため、
-// 小さな装飾にだけ使う。
+// CircleNote semantic theme. See brand-assets guidelines/circlenote-design-guidelines-v1.0.md.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        brand: {
-          main: '#216B73', // ブルーグリーン（文字・ボタン。オフホワイト上で約5.9:1）
-          accent: '#F29A65', // アプリコット（小さなアクセントのみ）
-          bg: '#FAFAF8', // オフホワイト
-          dark: '#153F44', // ダークブルーグリーン
+        cn: {
+          bg: 'var(--cn-bg)',
+          'bg-glow': 'var(--cn-bg-glow)',
+          surface: 'var(--cn-surface)',
+          border: 'var(--cn-border)',
+          'border-strong': 'var(--cn-border-strong)',
+          text: 'var(--cn-text)',
+          'text-muted': 'var(--cn-text-muted)',
+          'text-subtle': 'var(--cn-text-subtle)',
+          accent: 'var(--cn-accent)',
+          'accent-hover': 'var(--cn-accent-hover)',
+          'accent-border': 'var(--cn-accent-border)',
+          'on-accent': 'var(--cn-on-accent)',
+          link: 'var(--cn-link)',
+          focus: 'var(--cn-focus)',
+          apricot: 'var(--cn-apricot)',
+          warning: 'var(--cn-warning)',
+          error: 'var(--cn-error)',
+          success: 'var(--cn-success)',
         },
       },
     },
