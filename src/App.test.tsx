@@ -101,8 +101,10 @@ describe('App', () => {
     expect(section).toHaveAttribute('id', 'privacy');
     expect(within(section).getByText(/外部に送信しません/)).toBeInTheDocument();
     expect(within(section).getByText(/Network Error Logging/)).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: '関連情報' });
+    const nav = screen.getByRole('navigation', { name: '利用規約・プライバシー等' });
     expect(within(nav).getByRole('link', { name: '安全性とプライバシー' })).toHaveAttribute('href', '#privacy');
+    expect(screen.getByRole('link', { name: 'digi-garden' })).toHaveAttribute('href', 'https://digi-garden.com/');
+    expect(screen.getByRole('link', { name: 'CircleNote' })).toHaveAttribute('href', '/');
   });
 
   it('結果が変わると、少し待ってから読み上げ用の領域に判定と使用量が入ること（最初の表示では空）', async () => {
