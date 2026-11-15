@@ -1,10 +1,10 @@
+import { CircleNoteHeader } from './components/CircleNoteHeader';
+import { CircleNoteFooter } from './components/CircleNoteFooter';
 import { NumberField, SelectField } from './components/Fields';
 import { MobileSummary, ResultAnnouncer, ResultPanel } from './components/ResultPanel';
 import { CUSTOM_MODEL_ID, MODEL_PRESETS } from './data/models';
 import { CONTEXT_OPTIONS, CUSTOM_GPU_ID, GPU_OPTIONS, KV_CACHE_OPTIONS, QUANT_OPTIONS } from './data/options';
 import { useCalculatorState } from './hooks/useCalculatorState';
-
-const BASE = import.meta.env.BASE_URL;
 
 export default function App() {
   const { state, result, update, reset } = useCalculatorState();
@@ -12,45 +12,36 @@ export default function App() {
   const contextOptions = CONTEXT_OPTIONS.filter((value) => value <= result.modelMaxContext);
 
   return (
-    <div className="min-h-screen bg-brand-bg pb-14 text-slate-900 lg:pb-0">
+    <div className="cn-page min-h-screen pb-14 lg:pb-0">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-brand-main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded focus:bg-cn-surface focus:px-4 focus:py-2 focus:text-cn-accent focus:outline-[3px] focus:outline-cn-focus"
       >
         本文へ移動
       </a>
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <a href="https://digi-garden.com/" className="inline-flex min-h-[44px] items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-main">
-            <img src={`${BASE}brand/symbol-wordmark-horizontal.svg`} alt="digi-garden" width={140} height={32} className="h-8 w-auto" />
-          </a>
-          <a href="https://circle-note.com/" className="text-sm text-brand-main underline underline-offset-2">
-            CircleNote トップ
-          </a>
-        </div>
-      </header>
+      <CircleNoteHeader toolName="VRAM Calculator" />
 
       <main id="main" className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold text-cn-text sm:text-3xl">
           VRAM計算機
-          <span className="ml-2 inline-block h-2 w-2 rounded-full bg-brand-accent align-middle" aria-hidden="true" />
+          <span className="ml-2 inline-block h-2 w-2 rounded-full bg-cn-apricot align-middle" aria-hidden="true" />
         </h1>
-        <p className="mt-2 max-w-3xl text-slate-700">
+        <p className="mt-2 max-w-3xl text-cn-text-muted">
           ローカルLLMを動かすときに、GPUのビデオメモリー（VRAM）に収まるかの目安を計算します。計算はこのページの中だけで行い、入力した内容を外部に送信しません。
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <form
-            className="space-y-6 rounded-lg border border-slate-300 bg-white p-5 shadow-sm"
+            className="space-y-6 rounded-lg border border-cn-border bg-cn-surface p-5 shadow-sm"
             onSubmit={(event) => event.preventDefault()}
             aria-labelledby="form-heading"
           >
-            <h2 id="form-heading" className="text-lg font-bold text-slate-900">
+            <h2 id="form-heading" className="text-lg font-bold text-cn-text">
               条件を入力
             </h2>
 
             <fieldset className="space-y-4">
-              <legend className="text-base font-semibold text-brand-main">GPU</legend>
+              <legend className="text-base font-semibold text-cn-accent">GPU</legend>
               <SelectField
                 id="gpu"
                 label="GPU"
@@ -84,7 +75,7 @@ export default function App() {
             </fieldset>
 
             <fieldset className="space-y-4">
-              <legend className="text-base font-semibold text-brand-main">モデル</legend>
+              <legend className="text-base font-semibold text-cn-accent">モデル</legend>
               <SelectField
                 id="model"
                 label="モデル"
@@ -96,8 +87,8 @@ export default function App() {
                 ]}
               />
               {state.modelId === CUSTOM_MODEL_ID && (
-                <div className="space-y-4 rounded-md border border-slate-200 p-4">
-                  <p className="text-sm text-slate-700">
+                <div className="space-y-4 rounded-md border border-cn-border p-4">
+                  <p className="text-sm text-cn-text-muted">
                     値はモデルの config.json（Hugging Face）で確認できます。かっこ内は config.json の項目名です。
                   </p>
                   <NumberField id="custom-params" label="パラメーター数" unit="B（10億）" value={state.customParams} onChange={(value) => update('customParams', value)} error={result.errors.customParams} />
@@ -125,7 +116,7 @@ export default function App() {
                 hint="「ollama list」のSIZE欄の値を入れると、この値でモデル本体の大きさを計算します。空欄のときは、実測値があるモデルは実測値を、ないモデルはパラメーター数からの推定を使います。"
               />
               {preset && (
-                <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700" aria-label="このモデルの計算の前提">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-cn-text-muted" aria-label="このモデルの計算の前提">
                   {preset.notes.map((note) => (
                     <li key={note}>{note}</li>
                   ))}
@@ -134,7 +125,7 @@ export default function App() {
             </fieldset>
 
             <fieldset className="space-y-4">
-              <legend className="text-base font-semibold text-brand-main">使い方</legend>
+              <legend className="text-base font-semibold text-cn-accent">使い方</legend>
               <SelectField
                 id="context"
                 label="コンテキスト長（一度に覚えておける長さ）"
@@ -159,8 +150,8 @@ export default function App() {
                 options={[1, 2, 3, 4].map((value) => ({ value: String(value), label: `${value}` }))}
                 hint="Ollamaでは環境変数 OLLAMA_NUM_PARALLEL で設定します（標準は1）。増やすと会話の記憶もその数だけ必要です。"
               />
-              <details className="rounded-md border border-slate-200 p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-slate-800">詳細設定</summary>
+              <details className="rounded-md border border-cn-border p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-cn-text">詳細設定</summary>
                 <div className="mt-4">
                   <NumberField
                     id="overhead"
@@ -178,7 +169,7 @@ export default function App() {
             <button
               type="button"
               onClick={reset}
-              className="min-h-[44px] rounded-md border border-brand-main px-4 py-2 text-sm font-semibold text-brand-main hover:bg-brand-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-main"
+              className="min-h-[44px] rounded-md border border-cn-accent px-4 py-2 text-sm font-semibold text-cn-accent hover:bg-cn-bg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-cn-focus"
             >
               入力をリセット
             </button>
@@ -190,10 +181,10 @@ export default function App() {
         </div>
 
         <section aria-labelledby="how-heading" className="mt-10 max-w-3xl">
-          <h2 id="how-heading" className="text-xl font-bold text-slate-900">
+          <h2 id="how-heading" className="text-xl font-bold text-cn-text">
             計算のしかた
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-800">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-cn-text">
             <li>
               <strong>モデル本体</strong>：パラメーター数 × 量子化の形式ごとの1パラメーターあたりのビット数 ÷ 8。ビット数は llama.cpp が公開している実測値を使っています。
             </li>
@@ -208,10 +199,10 @@ export default function App() {
         </section>
 
         <section aria-labelledby="check-heading" className="mt-8 max-w-3xl">
-          <h2 id="check-heading" className="text-xl font-bold text-slate-900">
+          <h2 id="check-heading" className="text-xl font-bold text-cn-text">
             実際の使用量を確かめる方法
           </h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-800">
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-cn-text">
             <li>
               モデルを読み込む前に、コマンドで「nvidia-smi --query-gpu=memory.used,memory.total --format=csv」を実行し、GPU全体の使用量を控えます（NVIDIAのGPUの場合）。これが「画面表示やほかのアプリが使う分」の目安です。
             </li>
@@ -224,10 +215,10 @@ export default function App() {
         </section>
 
         <section aria-labelledby="note-heading" className="mt-8 max-w-3xl">
-          <h2 id="note-heading" className="text-xl font-bold text-slate-900">
+          <h2 id="note-heading" className="text-xl font-bold text-cn-text">
             ご注意
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-800">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-cn-text">
             <li>計算結果は目安です。実行環境のバージョン、GPUの種類、設定によって実際の使用量は変わります。</li>
             <li>画像を読み込む機能を使うと、そのための領域が追加で必要になる場合があります。</li>
             <li>モデルの構成は公式に公開されている config.json の値を使っています。</li>
@@ -235,10 +226,10 @@ export default function App() {
         </section>
 
         <section id="privacy" aria-labelledby="privacy-heading" className="mt-8 max-w-3xl">
-          <h2 id="privacy-heading" className="text-xl font-bold text-slate-900">
+          <h2 id="privacy-heading" className="text-xl font-bold text-cn-text">
             安全性とプライバシー
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-800">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-cn-text">
             <li>
               計算はブラウザーの中だけで行い、入力した内容（GPU、モデル、数値など）を外部に送信しません。ページのセキュリティ設定（Content Security Policy）で、このページから外部への通信を禁止しています。
             </li>
@@ -251,7 +242,7 @@ export default function App() {
             </li>
             <li>
               digi-garden 全体での情報の取り扱いは、
-              <a href="https://digi-garden.com/privacy/" className="text-brand-main underline underline-offset-2">
+              <a href="https://digi-garden.com/privacy/" className="text-cn-accent underline underline-offset-2">
                 プライバシーポリシー
               </a>
               をご確認ください。
@@ -260,35 +251,14 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="mt-12 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-slate-700">
-          <p>
-            提供元：
-            <a href="https://digi-garden.com/" className="text-brand-main underline underline-offset-2">
-              digi-garden
-            </a>
-          </p>
-          <nav aria-label="関連情報">
-            <ul className="flex flex-wrap gap-4">
-              <li>
-                <a href="#privacy" className="text-brand-main underline underline-offset-2">
-                  安全性とプライバシー
-                </a>
-              </li>
-              <li>
-                <a href="https://digi-garden.com/privacy/" className="text-brand-main underline underline-offset-2">
-                  プライバシーポリシー
-                </a>
-              </li>
-              <li>
-                <a href="https://digi-garden.com/contact/" className="text-brand-main underline underline-offset-2">
-                  お問い合わせ
-                </a>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </footer>
+      <CircleNoteFooter
+        currentTool="vram-calculator"
+        policyLinks={[
+          { label: '安全性とプライバシー', href: '#privacy' },
+          { label: 'プライバシーポリシー', href: 'https://digi-garden.com/privacy/' },
+          { label: 'お問い合わせ', href: 'https://digi-garden.com/contact/' },
+        ]}
+      />
       <ResultAnnouncer result={result} />
       <MobileSummary result={result} />
     </div>
