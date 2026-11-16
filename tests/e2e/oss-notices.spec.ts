@@ -1,3 +1,4 @@
+import { readFile, readdir } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { CIRCLE_NOTE_URL, PAGES_URL } from '../../playwright.config';
 
@@ -30,6 +31,12 @@ for (const target of [
     for (const devOnly of ['tailwindcss@', 'vite@', 'typescript@', 'vitest@']) {
       expect(manifest).not.toContain(`## ${devOnly}`);
     }
+
+    // Inspect generated CSS for upstream Tailwind copyright/license header.
+    // Informational only: a missing header requires separate notice handling review.
+    const cssFiles = (await readdir('dist/assets')).filter((file) => file.endsWith('.css'));
+    const cssText = (await Promise.all(cssFiles.map((file) => readFile(`dist/assets/${file}`, 'utf8')))).join('\n');
+    console.log(`OSS Tailwind CSS generated header: ${/tailwindcss\\s+v[\\d.]+\\s*\\|\\s*MIT License/i.test(cssText) ? 'present' : 'absent'}`);
 
     const files = [...manifest.matchAll(/^- (.+)$/gm)].map((match) => match[1]);
     expect(files.length).toBeGreaterThanOrEqual(runtimePackages.length);
