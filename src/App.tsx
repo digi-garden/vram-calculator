@@ -267,6 +267,7 @@ export default function App() {
         currentTool="vram-calculator"
         policyLinks={[
           { label: '安全性とプライバシー', href: '#privacy' },
+          { label: 'OSSライセンス', href: `${import.meta.env.BASE_URL}third-party-licenses/README.md` },
           { label: 'プライバシーポリシー', href: 'https://digi-garden.com/privacy/' },
           { label: 'お問い合わせ', href: 'https://digi-garden.com/contact/' },
         ]}
