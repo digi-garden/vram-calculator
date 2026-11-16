@@ -21,6 +21,12 @@ for (const target of [
     await expect(link).toHaveAttribute('href', target.href);
 
     const indexUrl = new URL('third-party-licenses/README.md', target.base);
+    // Preview is served by Vite; Cloudflare Pages header rules are verified as source.
+    const headers = await readFile('public/_headers', 'utf8');
+    expect(headers).toContain('/third-party-licenses/*');
+    expect(headers).toContain('Content-Type: text/plain; charset=utf-8');
+    expect(headers).toContain('Content-Disposition: inline');
+
     const manifestResponse = await request.get(indexUrl.toString());
     expect(manifestResponse.status()).toBe(200);
     const manifest = await manifestResponse.text();
