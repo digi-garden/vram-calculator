@@ -21,6 +21,12 @@ for (const target of [
     await expect(link).toHaveAttribute('href', target.href);
 
     const indexUrl = new URL('third-party-licenses/README.md', target.base);
+    // Preview is served by Vite; Cloudflare Pages header rules are verified as source.
+    const headers = await readFile('public/_headers', 'utf8');
+    expect(headers).toContain('/third-party-licenses/*');
+    expect(headers).toContain('Content-Type: text/plain; charset=utf-8');
+    expect(headers).toContain('Content-Disposition: inline');
+
     const manifestResponse = await request.get(indexUrl.toString());
     expect(manifestResponse.status()).toBe(200);
     const manifest = await manifestResponse.text();
@@ -28,7 +34,7 @@ for (const target of [
     for (const pkg of runtimePackages) {
       expect(manifest, pkg).toContain(`## ${pkg} (lockfile: MIT)`);
     }
-    for (const devOnly of ['tailwindcss@', 'vite@', 'typescript@', 'vitest@']) {
+    for (const devOnly of ['vite@', 'typescript@', 'vitest@']) {
       expect(manifest).not.toContain(`## ${devOnly}`);
     }
 
@@ -38,6 +44,9 @@ for (const target of [
     const cssText = (await Promise.all(cssFiles.map((file) => readFile(`dist/assets/${file}`, 'utf8')))).join('\n');
     console.log(`OSS Tailwind CSS generated header: ${/tailwindcss\s+v[\d.]+\s*\|\s*MIT License/i.test(cssText) ? 'present' : 'absent'}`);
 
+    expect(manifest).toContain('## Build-time CSS-origin code (included in generated CSS)');
+    expect(manifest).toContain('### tailwindcss@3.4.19 (lockfile: MIT; build-time CSS)');
+    expect(manifest).toContain('- tailwindcss-3.4.19-LICENSE');
     const files = [...manifest.matchAll(/^- (.+)$/gm)].map((match) => match[1]);
     expect(files.length).toBeGreaterThanOrEqual(runtimePackages.length);
     for (const file of files) {
