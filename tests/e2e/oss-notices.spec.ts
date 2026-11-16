@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test';
+import { CIRCLE_NOTE_URL, PAGES_URL } from '../../playwright.config';
+
+const runtimePackages = [
+  'js-tokens@4.0.0',
+  'loose-envify@1.4.0',
+  'react@18.3.1',
+  'react-dom@18.3.1',
+  'scheduler@0.23.2',
+];
+
+for (const target of [
+  { name: 'Pages independent URL', base: PAGES_URL, href: './third-party-licenses/README.md' },
+  { name: 'CircleNote subpath', base: CIRCLE_NOTE_URL, href: './third-party-licenses/README.md' },
+]) {
+  test(`OSS notices are linked and served under ${target.name}`, async ({ page, request }) => {
+    await page.goto(target.base);
+    const link = page.getByRole('contentinfo').getByRole('link', { name: 'OSSライセンス' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', target.href);
+
+    const indexUrl = new URL('third-party-licenses/README.md', target.base);
+    const manifestResponse = await request.get(indexUrl.toString());
+    expect(manifestResponse.status()).toBe(200);
+    const manifest = await manifestResponse.text();
+
+    for (const pkg of runtimePackages) {
+      expect(manifest, pkg).toContain(`## ${pkg} (lockfile: MIT)`);
+    }
+    for (const devOnly of ['tailwindcss@', 'vite@', 'typescript@', 'vitest@']) {
+      expect(manifest).not.toContain(`## ${devOnly}`);
+    }
+
+    const files = [...manifest.matchAll(/^- (.+)$/gm)].map((match) => match[1]);
+    expect(files.length).toBeGreaterThanOrEqual(runtimePackages.length);
+    for (const file of files) {
+      expect(file).toMatch(/^[a-zA-Z0-9._@-]+-(?:LICEN[CS]E|COPYING|NOTICE)(?:[._-][a-zA-Z0-9._-]+)?$/i);
+      const response = await request.get(new URL(`third-party-licenses/${file}`, target.base).toString());
+      expect(response.status(), file).toBe(200);
+      expect((await response.text()).length, file).toBeGreaterThan(20);
+    }
+  });
+}
