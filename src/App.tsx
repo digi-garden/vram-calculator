@@ -187,6 +187,54 @@ export default function App() {
           </div>
         </div>
 
+        <section aria-labelledby="usage-guide-heading" className="mt-10 space-y-5 rounded-2xl border border-cn-border bg-cn-surface p-5 text-sm leading-relaxed text-cn-text-muted sm:p-6">
+          <h2 id="usage-guide-heading" className="text-lg font-bold tracking-tight text-cn-text">
+            VRAM Calculator の用途・使い方・よくある質問
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-2 rounded-xl border border-cn-border bg-cn-bg/30 p-4">
+              <h3 className="text-base font-bold text-cn-accent">主な用途・使用例</h3>
+              <p>
+                OllamaなどでローカルLLMを動かす前に、手持ちのGPUのVRAMにモデルが収まるか、
+                どのくらいのコンテキスト長まで使えるかを見積もります。
+              </p>
+            </div>
+            <div className="space-y-2 rounded-xl border border-cn-border bg-cn-bg/30 p-4">
+              <h3 className="text-base font-bold text-cn-accent">最短の利用手順</h3>
+              <ol className="list-inside list-decimal space-y-1">
+                <li>「GPU」を選びます。一覧にない場合は「その他（容量を入力）」から「ビデオメモリーの容量」を入力します。</li>
+                <li>「モデル」と「量子化の形式」を選びます。「ollama list」のSIZE欄の値を「モデルファイルのサイズ」に入力すると、モデル本体の大きさをより実際に近い値で計算できます。</li>
+                <li>「コンテキスト長（一度に覚えておける長さ）」を選び、「計算結果」の判定と「内訳」を確認します。</li>
+              </ol>
+            </div>
+            <div className="space-y-2 rounded-xl border border-cn-border bg-cn-bg/30 p-4">
+              <h3 className="text-base font-bold text-cn-accent">利用上の注意点</h3>
+              <ul className="list-inside list-disc space-y-1">
+                <li>計算結果は目安であり、実際のVRAM使用量と異なる場合があります。</li>
+                <li>「画面表示やほかのアプリが使う分」に、モデルを読み込む前のVRAM使用量を入力してください。</li>
+                <li>画像を読み込む機能を使うと、追加の領域が必要になる場合があります。</li>
+              </ul>
+            </div>
+          </div>
+          <div className="space-y-3 border-t border-cn-border pt-4">
+            <h3 className="text-base font-bold text-cn-text">よくある質問（FAQ）</h3>
+            <dl className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="space-y-1">
+                <dt className="font-semibold text-cn-text">Q. 入力した内容は外部に送信されますか？</dt>
+                <dd>いいえ。計算はブラウザー内で行い、入力したGPUやモデル、数値などを外部へ送信しません。</dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="font-semibold text-cn-text">Q.「ぎりぎりです」「足りません」と出たときは？</dt>
+                <dd>「コンテキスト長（一度に覚えておける長さ）」を短くするか、「会話の記憶（KVキャッシュ）の形式」を変更してください。「量子化の形式」で、より小さい形式を選ぶ方法もあります。</dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="font-semibold text-cn-text">Q. 実際の使用量と合わないときは？</dt>
+                <dd>「ollama list」のSIZE欄の値を「モデルファイルのサイズ」に入力してみてください。下の「実際の使用量を確かめる方法」に沿って、モデルを読み込む前後のGPU使用量を実測することもできます。</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
         <div className="mt-10 rounded-xl border border-cn-border bg-cn-surface p-5 shadow-sm sm:p-6">
         <section aria-labelledby="how-heading" className="max-w-none">
           <h2 id="how-heading" className="text-lg font-bold text-cn-text">
