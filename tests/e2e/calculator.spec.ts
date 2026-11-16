@@ -14,6 +14,7 @@ const EXPECTED_EXTERNAL_LINKS = [
   '/',
   '/mask-unmask/',
   '/context-packer/',
+  './third-party-licenses/README.md',
   'https://digi-garden.com/privacy/',
   'https://digi-garden.com/contact/',
 ];
