@@ -36,7 +36,7 @@ for (const target of [
     // Informational only: a missing header requires separate notice handling review.
     const cssFiles = (await readdir('dist/assets')).filter((file) => file.endsWith('.css'));
     const cssText = (await Promise.all(cssFiles.map((file) => readFile(`dist/assets/${file}`, 'utf8')))).join('\n');
-    console.log(`OSS Tailwind CSS generated header: ${/tailwindcss\\s+v[\\d.]+\\s*\\|\\s*MIT License/i.test(cssText) ? 'present' : 'absent'}`);
+    console.log(`OSS Tailwind CSS generated header: ${/tailwindcss\s+v[\d.]+\s*\|\s*MIT License/i.test(cssText) ? 'present' : 'absent'}`);
 
     const files = [...manifest.matchAll(/^- (.+)$/gm)].map((match) => match[1]);
     expect(files.length).toBeGreaterThanOrEqual(runtimePackages.length);
