@@ -15,7 +15,7 @@ export default function App() {
     <div className="cn-page min-h-screen pb-14 lg:pb-0">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded focus:bg-cn-surface focus:px-4 focus:py-2 focus:text-cn-accent focus:outline-[3px] focus:outline-cn-focus"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-sm focus:bg-cn-surface focus:px-4 focus:py-2 focus:text-cn-accent focus:outline-[3px] focus:outline-cn-focus"
       >
         本文へ移動
       </a>
@@ -28,7 +28,7 @@ export default function App() {
               <span aria-hidden="true" className="font-bold">✓</span>
               <p>計算はこのページの中だけで行い、入力した内容を外部に送信しません。</p>
             </div>
-            <a href="#privacy" className="cn-shell-link rounded text-cn-link underline underline-offset-2 hover:text-cn-accent-hover">
+            <a href="#privacy" className="cn-shell-link rounded-sm text-cn-link underline underline-offset-2 hover:text-cn-accent-hover">
               安全性とプライバシーについて詳しく見る
             </a>
           </div>
@@ -39,7 +39,7 @@ export default function App() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <form
-            className="space-y-6 rounded-lg border border-cn-border bg-cn-surface p-5 shadow-sm"
+            className="space-y-6 rounded-lg border border-cn-border bg-cn-surface p-5 shadow-xs"
             onSubmit={(event) => event.preventDefault()}
             aria-labelledby="form-heading"
           >
@@ -235,7 +235,7 @@ export default function App() {
           </div>
         </section>
 
-        <div className="mt-10 rounded-xl border border-cn-border bg-cn-surface p-5 shadow-sm sm:p-6">
+        <div className="mt-10 rounded-xl border border-cn-border bg-cn-surface p-5 shadow-xs sm:p-6">
         <section aria-labelledby="how-heading" className="max-w-none">
           <h2 id="how-heading" className="text-lg font-bold text-cn-text">
             計算のしかた

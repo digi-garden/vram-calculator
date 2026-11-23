@@ -13,7 +13,7 @@ function describedBy(id: string, hint?: ReactNode, error?: string | null) {
 
 const controlClass =
   'mt-1 block w-full rounded-md border border-cn-border-strong bg-cn-surface px-3 py-2 text-base text-cn-text ' +
-  'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-cn-focus focus-visible:ring-offset-[3px] focus-visible:ring-offset-cn-bg';
+  'focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-cn-focus focus-visible:ring-offset-[3px] focus-visible:ring-offset-cn-bg';
 
 export function SelectField({
   id,

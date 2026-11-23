@@ -35,7 +35,7 @@ export function CircleNoteFooter({
     const bRank = policyOrder.findIndex((name) => b.label.startsWith(name));
     return (aRank === -1 ? policyOrder.length : aRank) - (bRank === -1 ? policyOrder.length : bRank);
   });
-  const linkClass = 'cn-shell-link rounded-sm text-cn-link underline underline-offset-2 hover:text-cn-accent-hover';
+  const linkClass = 'cn-shell-link rounded-xs text-cn-link underline underline-offset-2 hover:text-cn-accent-hover';
   return (
     <footer className="border-t border-cn-border px-4 py-6 text-center text-sm text-cn-text-muted sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:px-6">
