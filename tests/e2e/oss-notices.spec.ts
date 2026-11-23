@@ -2,13 +2,13 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { CIRCLE_NOTE_URL, PAGES_URL } from '../../playwright.config';
 
-const runtimePackages = [
-  'js-tokens@4.0.0',
-  'loose-envify@1.4.0',
-  'react@18.3.1',
-  'react-dom@18.3.1',
-  'scheduler@0.23.2',
-];
+type LockPackage = { version?: string; dev?: boolean; license?: string };
+const lock = JSON.parse(await readFile('package-lock.json', 'utf8')) as { packages: Record<string, LockPackage> };
+const packagePrefix = 'node_modules/';
+// Derive runtime packages from the lockfile so dependency updates cannot silently drop a notice.
+const runtimePackages = Object.entries(lock.packages)
+  .filter(([path, metadata]) => path.startsWith(packagePrefix) && metadata.dev !== true)
+  .map(([path, metadata]) => ({ name: path.slice(packagePrefix.length), ...metadata }));
 
 for (const target of [
   { name: 'Pages independent URL', base: PAGES_URL, href: './third-party-licenses/README.md' },
@@ -31,8 +31,11 @@ for (const target of [
     expect(manifestResponse.status()).toBe(200);
     const manifest = await manifestResponse.text();
 
+    expect(runtimePackages.length).toBeGreaterThan(0);
     for (const pkg of runtimePackages) {
-      expect(manifest, pkg).toContain(`## ${pkg} (lockfile: MIT)`);
+      expect(pkg.version, `Missing lockfile version for ${pkg.name}`).toBeTruthy();
+      expect(manifest, pkg.name).toContain(`## ${pkg.name}@${pkg.version} (lockfile: ${pkg.license ?? 'UNKNOWN'})`);
+      expect(manifest, pkg.name).toContain(`- ${pkg.name.replaceAll('/', '__')}-${pkg.version}-`);
     }
     for (const devOnly of ['vite@', 'typescript@', 'vitest@']) {
       expect(manifest).not.toContain(`## ${devOnly}`);
@@ -45,8 +48,18 @@ for (const target of [
     console.log(`OSS Tailwind CSS generated header: ${/tailwindcss\s+v[\d.]+\s*\|\s*MIT License/i.test(cssText) ? 'present' : 'absent'}`);
 
     expect(manifest).toContain('## Build-time CSS-origin code (included in generated CSS)');
-    expect(manifest).toContain('### tailwindcss@3.4.19 (lockfile: MIT; build-time CSS)');
-    expect(manifest).toContain('- tailwindcss-3.4.19-LICENSE');
+    for (const [name, license] of [['tailwindcss', 'MIT'], ['lightningcss', 'MPL-2.0']]) {
+      const metadata = lock.packages[`${packagePrefix}${name}`];
+      expect(metadata?.version, `Missing ${name} lockfile version`).toBeTruthy();
+      expect(metadata.dev).toBe(true);
+      expect(manifest.split('\n')).toContain(`### ${name}@${metadata.version} (lockfile: ${license}; build-time CSS)`);
+      const filename = `${name}-${metadata.version}-LICENSE`;
+      expect(manifest.split('\n')).toContain(`- ${filename}`);
+      const response = await request.get(new URL(`third-party-licenses/${filename}`, target.base).toString());
+      expect(response.status(), filename).toBe(200);
+      expect(await response.body()).toEqual(await readFile(`node_modules/${name}/LICENSE`));
+    }
+    expect(manifest).not.toMatch(/^### @tailwindcss\/postcss@/m);
     const files = [...manifest.matchAll(/^- (.+)$/gm)].map((match) => match[1]);
     expect(files.length).toBeGreaterThanOrEqual(runtimePackages.length);
     for (const file of files) {

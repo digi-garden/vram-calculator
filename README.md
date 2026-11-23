@@ -19,9 +19,9 @@
 
 ## 開発環境
 
-- 言語・フレームワーク: TypeScript 5、React 18、Vite 8、Tailwind CSS 3
-- テスト: Vitest 4、Testing Library、Playwright
-- 必要なツール: Node.js 22 以上、npm
+- 言語・フレームワーク: TypeScript 7、React 19、Vite 8、Tailwind CSS 4
+- テスト: Vitest 5、Testing Library、Playwright
+- 必要なツール: Node.js 24（`.nvmrc` 参照）、npm
 
 構成は Mask & Unmask（`digi-garden/mask-unmask`）にそろえています。
 

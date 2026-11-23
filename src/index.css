@@ -1,7 +1,52 @@
+@import 'tailwindcss' source(none);
 @import './styles/circlenote-tokens.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+
+@source '../index.html';
+@source './**/*.{js,ts,jsx,tsx}';
+
+/* CircleNote semantic theme. Hex values keep opacity classes (e.g. bg-cn-surface/60) predictable.
+   See brand-assets guidelines/circlenote-design-guidelines-v1.0.md. */
+@theme {
+  --color-cn-bg: #071318;
+  --color-cn-bg-glow: #123039;
+  --color-cn-surface: #0F2329;
+  --color-cn-border: #29464D;
+  --color-cn-border-strong: #45656A;
+  --color-cn-text: #E5EEF0;
+  --color-cn-text-muted: #B8C8CC;
+  --color-cn-text-subtle: #8FA5AA;
+  --color-cn-accent: #79D6CA;
+  --color-cn-accent-hover: #9CE5DC;
+  --color-cn-accent-border: #34786E;
+  --color-cn-on-accent: #071318;
+  --color-cn-link: #B2EEE6;
+  --color-cn-focus: #E5EEF0;
+  --color-cn-apricot: #F29A65;
+  --color-cn-warning: #F5C477;
+  --color-cn-error: #FFB4AB;
+  --color-cn-success: #79D6CA;
+}
+
+/* Keep Tailwind v3 defaults that v4 changed, so the migration does not alter the UI. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 html {
   color-scheme: dark;

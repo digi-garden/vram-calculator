@@ -33,8 +33,8 @@ export function ResultPanel({ result, context }: { result: CalculatorResult; con
   const { estimate } = result;
 
   return (
-    <section aria-labelledby="result-heading" className="rounded-lg border border-cn-border bg-cn-surface p-5 shadow-sm">
-      <h2 id="result-heading" tabIndex={-1} className="text-lg font-bold text-cn-text focus:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-[3px] focus-visible:ring-offset-cn-bg focus-visible:ring-cn-focus">
+    <section aria-labelledby="result-heading" className="rounded-lg border border-cn-border bg-cn-surface p-5 shadow-xs">
+      <h2 id="result-heading" tabIndex={-1} className="text-lg font-bold text-cn-text focus:outline-hidden focus-visible:ring-[3px] focus-visible:ring-offset-[3px] focus-visible:ring-offset-cn-bg focus-visible:ring-cn-focus">
         計算結果
       </h2>
       <div className="mt-3">

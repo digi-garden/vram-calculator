@@ -12,7 +12,7 @@ export function CircleNoteHeader({ toolName, description }: CircleNoteHeaderProp
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 sm:px-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <a href="/" className="cn-shell-link rounded-sm font-semibold text-cn-text hover:text-cn-link">
+            <a href="/" className="cn-shell-link rounded-xs font-semibold text-cn-text hover:text-cn-link">
               CircleNote
             </a>
             {toolName && (
