@@ -3,7 +3,7 @@
 ローカルLLMを動かすときに、GPUのビデオメモリー（VRAM）に収まるかの目安を計算するWebツールです。CircleNote（`https://circle-note.com/vram-calculator/`）で公開する予定の、開発中の製品です。
 
 > リポジトリ区分: Private（開発・運用担当者向け）  
-> 開発状態: 開発中（v0.1.0）  
+> 開発状態: 公開中（v0.1.1）  
 > 関連文書: [計算方法とデータの出典](docs/calculation.md)、[配信構成](docs/deployment.md)
 
 ## 製品概要
