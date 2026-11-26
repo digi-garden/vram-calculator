@@ -79,7 +79,8 @@ export const MODEL_PRESETS: ModelPreset[] = [
     fixedStateGiB: 0.05,
     notes: [
       '32層のうち24層は線形アテンション（Gated DeltaNet）で、会話の記憶がコンテキスト長に比例して増えるのは残りの8層だけです。',
-      'パラメーター数は言語モデル部分の公称値（9B）です。画像を読むための部分は含めていないため、少なめの値になります。「ollama list」のサイズを入力すると、より正確になります。',
+      'パラメーター数は言語モデル部分の公称値（9B）です。画像を読むための部分は含めていません。',
+      'GeForce RTX 3060で実測したところ、「モデルファイルのサイズ」を空欄にしたときの計算が実測に近く（差は0.1GB以内）、「ollama list」のサイズ（6.6GB）を入れると約1GB多めになりました。',
     ],
     sources: [
       'https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json',

@@ -120,7 +120,7 @@ export default function App() {
                 value={state.fileSize}
                 onChange={(value) => update('fileSize', value)}
                 error={result.errors.fileSize}
-                hint="「ollama list」のSIZE欄の値を入れると、この値でモデル本体の大きさを計算します。空欄のときは、実測値があるモデルは実測値を、ないモデルはパラメーター数からの推定を使います。"
+                hint="空欄のままでかまいません。空欄のときは、実測値があるモデルは実測値を、ないモデルはパラメーター数からの推定を使います。「ollama list」のSIZE欄の値を入れると、この値でモデル本体の大きさを計算します。モデルによっては、実際より多めの見積もりになります。"
               />
               {preset && (
                 <ul className="list-disc space-y-1 pl-5 text-sm text-cn-text-muted" aria-label="このモデルの計算の前提">
@@ -203,7 +203,7 @@ export default function App() {
               <h3 className="text-base font-bold text-cn-accent">最短の利用手順</h3>
               <ol className="list-inside list-decimal space-y-1">
                 <li>「GPU」を選びます。一覧にない場合は「その他（容量を入力）」から「ビデオメモリーの容量」を入力します。</li>
-                <li>「モデル」と「量子化の形式」を選びます。「ollama list」のSIZE欄の値を「モデルファイルのサイズ」に入力すると、モデル本体の大きさをより実際に近い値で計算できます。</li>
+                <li>「モデル」と「量子化の形式」を選びます。「モデルファイルのサイズ」は空欄のままでかまいません。</li>
                 <li>「コンテキスト長（一度に覚えておける長さ）」を選び、「計算結果」の判定と「内訳」を確認します。</li>
               </ol>
             </div>
@@ -229,7 +229,7 @@ export default function App() {
               </div>
               <div className="space-y-1">
                 <dt className="font-semibold text-cn-text">Q. 実際の使用量と合わないときは？</dt>
-                <dd>「ollama list」のSIZE欄の値を「モデルファイルのサイズ」に入力してみてください。下の「実際の使用量を確かめる方法」に沿って、モデルを読み込む前後のGPU使用量を実測することもできます。</dd>
+                <dd>下の「実際の使用量を確かめる方法」に沿って、モデルを読み込む前後のGPU使用量を実測してください。読み込む前の使用量を「画面表示やほかのアプリが使う分」に入力すると、判定が自分の環境に近づきます。</dd>
               </div>
             </dl>
           </div>
@@ -251,7 +251,7 @@ export default function App() {
               <strong>判定</strong>：使える容量（GPUの容量 − 画面表示などで使われる分）に対して、余裕が10%以上なら「収まります」、10%未満なら「ぎりぎりです」、超えたら「足りません」としています。
             </li>
             <li>
-              <strong>実測との差</strong>：GeForce RTX 3060（12GB）と Gemma 4 12B（Ollama 0.40.16）で、コンテキスト長4,096〜131,072の8通りを実測したところ、計算結果との差は0.4GB以内でした（2026年11月）。ほかのGPUやモデルでは確認していません。
+              <strong>実測との差</strong>：GeForce RTX 3060（12GB）と Gemma 4 12B（Ollama 0.40.16）で、コンテキスト長4,096〜131,072の8通りを実測したところ、計算結果との差は0.4GB以内でした。同じ環境の Qwen3.5 9B（コンテキスト長4,096と16,384）では、「モデルファイルのサイズ」を空欄にしたときの差が0.1GB以内でした（2026年11月）。ほかのGPUやモデルでは確認していません。
             </li>
             <li>容量の表示は、GPUの仕様の表記に合わせて 1GB = 1,024³バイトで計算しています。「ollama list」の表示は 1GB = 1,000³バイトなので、入力されたサイズは換算して使います。</li>
           </ul>
