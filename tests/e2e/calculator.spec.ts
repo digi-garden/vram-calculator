@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CIRCLE_NOTE_URL, PAGES_URL } from '../../playwright.config';
+import { readFileSync } from 'node:fs';
+
+/** フッターの「他のツール」の正（src/config/circlenote-tools.json）。自分（vram-calculator）は出さない */
+const OTHER_TOOL_PATHS: string[] = (
+  JSON.parse(readFileSync(new URL('../../src/config/circlenote-tools.json', import.meta.url), 'utf8')) as {
+    tools: { id: string; path: string }[];
+  }
+).tools
+  .filter((tool) => tool.id !== 'vram-calculator')
+  .map((tool) => tool.path);
 
 // 同じビルドを2つのURLで確認する。
 // - Pages の独立URL（ルートで配信）
@@ -12,8 +22,8 @@ const TARGETS = [
 const EXPECTED_EXTERNAL_LINKS = [
   'https://digi-garden.com/',
   '/',
-  '/mask-unmask/',
-  '/context-packer/',
+  // フッターの「他のツール」（src/config/circlenote-tools.json から作る）
+  ...OTHER_TOOL_PATHS,
   './third-party-licenses/README.md',
   'https://digi-garden.com/privacy/',
   'https://digi-garden.com/contact/',

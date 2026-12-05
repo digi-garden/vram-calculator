@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import App from './App';
+import { CIRCLENOTE_TOOLS } from './config/circleNoteTools';
 
 function verdict() {
   return screen.getByTestId('verdict');
@@ -132,5 +133,14 @@ describe('App', () => {
     const section = screen.getByRole('region', { name: '計算のしかた' });
     expect(within(section).getByText(/コンテキスト長4,096〜131,072の8通りを実測したところ、計算結果との差は0.4GB以内でした/)).toBeInTheDocument();
     expect(within(section).getByText(/ほかのGPUやモデルでは確認していません/)).toBeInTheDocument();
+  });
+  it('フッターの「他のツール」に、circlenote-tools.json の自分以外の公開中ツールがすべて並ぶこと', () => {
+    render(<App />);
+    const nav = screen.getByRole('navigation', { name: 'CircleNoteの他のツール' });
+    const links = within(nav).getAllByRole('link');
+    const expected = CIRCLENOTE_TOOLS.filter((tool) => tool.id !== 'vram-calculator');
+    expect(links.map((a) => a.textContent)).toEqual(expected.map((tool) => tool.label));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(expected.map((tool) => tool.path));
+    expect(within(nav).getByRole('link', { name: 'Snap-Redact' })).toHaveAttribute('href', '/snap-redact/');
   });
 });
