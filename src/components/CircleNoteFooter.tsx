@@ -1,5 +1,7 @@
 /** Copy locally. Caller owns existing policy URLs, link wording and route behavior. */
-export type CircleNoteToolId = 'mask-unmask' | 'context-packer' | 'vram-calculator';
+import { otherCircleNoteTools } from '../config/circleNoteTools';
+
+export type CircleNoteToolId = string;
 
 export interface CircleNoteFooterLink {
   label: string;
@@ -9,7 +11,7 @@ export interface CircleNoteFooterLink {
 }
 
 export interface CircleNoteFooterProps {
-  /** Omit on the portal so all three tools are listed. */
+  /** Omit on the portal so every tool is listed. */
   currentTool?: CircleNoteToolId;
   /** Existing policy and auxiliary links, unchanged in label and destination. */
   policyLinks?: CircleNoteFooterLink[];
@@ -18,12 +20,6 @@ export interface CircleNoteFooterProps {
 }
 
 const policyOrder = ["安全性とプライバシー","OSSライセンス","利用規約","プライバシーポリシー","お問い合わせ"] as const;
-
-const tools: ReadonlyArray<{ id: CircleNoteToolId; label: string; href: string }> = [
-  { id: 'mask-unmask', label: 'Mask & Unmask', href: '/mask-unmask/' },
-  { id: 'context-packer', label: 'Context-Packer', href: '/context-packer/' },
-  { id: 'vram-calculator', label: 'VRAM Calculator', href: '/vram-calculator/' },
-];
 
 export function CircleNoteFooter({
   currentTool,
@@ -40,8 +36,8 @@ export function CircleNoteFooter({
     <footer className="border-t border-cn-border px-4 py-6 text-center text-sm text-cn-text-muted sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:px-6">
         <nav aria-label="CircleNoteの他のツール" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-          {tools.filter((tool) => tool.id !== currentTool).map((tool) => (
-            <a key={tool.id} href={tool.href} className={linkClass}>{tool.label}</a>
+          {otherCircleNoteTools(currentTool ?? '').map((tool) => (
+            <a key={tool.id} href={tool.path} className={linkClass}>{tool.label}</a>
           ))}
         </nav>
         {policyLinks.length > 0 && (
