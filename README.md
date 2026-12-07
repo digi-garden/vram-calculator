@@ -70,8 +70,20 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 ## リリース
 
 - リリース判定: brand-assets の製品リリース統合チェックリストを使います
-- バージョン: `package.json` の `version`
+- バージョン: `package.json` の `version`。バージョン番号、`CHANGELOG.md`、タグ（`vX.Y.Z`）、GitHub Release は release-please が作ります（下記）
 - 公開先: Cloudflare Pages。CircleNote の Router Worker が `/vram-calculator/` のプレフィックスを除去して転送します（詳細は [docs/deployment.md](docs/deployment.md)）。デプロイと CircleNote への統合はポータル移行側で行います
+
+### 依存関係の更新とリリースの自動化
+
+依存関係の更新PRは Dependabot（`.github/dependabot.yml`）、リリース作業は release-please（`.github/workflows/release-please.yml`、`release-please-config.json`、`.release-please-manifest.json`）で行います。秘密情報（Secret）は使いません。
+
+- **Dependabot**：毎週月曜 08:30（日本時間）に、マイナー・パッチの更新をまとめたPR（配信用 `deps:`、開発用 `chore(deps-dev):`、GitHub Actions `ci(deps):`）と、メジャー更新の個別PRを作ります。セキュリティ更新は設定画面の Dependabot security updates により随時届きます。自動マージは使いません
+- **CircleNote のツール一覧**：`@digi-garden/circlenote-tools` 用の専用グループ（`deps:`、cooldown の対象外）をあらかじめ入れています。フッターは今は `src/config/circlenote-tools.json` から作っており、パッケージに切り替えた後に効くようになります
+- **バージョンの上げ方**：`feat:` はマイナー、`fix:` と `deps:` はパッチを上げます（0.x の間は、破壊的変更でも 1.0.0 にはしません。1.0.0 にするときはコミット本文に `Release-As: 1.0.0` を書きます）。`chore:`、`ci:`、`docs:`、`test:`、`style:`、`build:`、`refactor:` だけではリリースPRは作られません
+- **PRのタイトル**：スカッシュマージでは PR のタイトルがマージ後のコミットのタイトルになり、リリースノートに使われます。tailwindcss は devDependencies ですが生成CSSとして配信されるため、tailwindcss を含む開発用の更新PRは、マージ前に PR のタイトルを `deps:` に直します
+- **リリースPR**：main へのマージのたびに release-please が `chore: release vX.Y.Z` のPRを作成・更新します。マージすると `package.json`、`package-lock.json`、`CHANGELOG.md` が更新され、タグ `vX.Y.Z` と GitHub Release が作られます。main へのマージで本番に配信されるため、依存関係の更新PRをマージしたら、リリースPRも早めにマージします
+- **OSSライセンスのページ**：配信物に含まれるライブラリ（`scripts/copy-runtime-licenses.mjs` と同じ基準）が前回のタグから変わった場合、リリースPRに「OSSライセンスページの追加が必要です」というコメントが付きます（`scripts/check-oss-changes.mjs`）。その場合は、公式サイトに `https://digi-garden.com/licenses/vram-calculator/vX.Y.Z/` を追加してからリリースPRをマージします
+- **制約**：リリースPRは GITHUB_TOKEN で作られるため、リリースPR上ではCIが動きません。マージ後の main への push でCIが動きます
 
 ## ドキュメント
 
