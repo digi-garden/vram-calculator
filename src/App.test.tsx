@@ -134,7 +134,7 @@ describe('App', () => {
     expect(within(section).getByText(/コンテキスト長4,096〜131,072の8通りを実測したところ、計算結果との差は0.4GB以内でした/)).toBeInTheDocument();
     expect(within(section).getByText(/ほかのGPUやモデルでは確認していません/)).toBeInTheDocument();
   });
-  it('フッターの「他のツール」に、circlenote-tools.json の自分以外の公開中ツールがすべて並ぶこと', () => {
+  it('フッターの「他のツール」に、ツール一覧（@digi-garden/circlenote-tools）の自分以外の公開中ツールがすべて並ぶこと', () => {
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'CircleNoteの他のツール' });
     const links = within(nav).getAllByRole('link');

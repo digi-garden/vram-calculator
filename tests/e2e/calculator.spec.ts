@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { CIRCLE_NOTE_URL, PAGES_URL } from '../../playwright.config';
 import { readFileSync } from 'node:fs';
 
-/** フッターの「他のツール」の正（src/config/circlenote-tools.json）。自分（vram-calculator）は出さない */
+/** フッターの「他のツール」の正（@digi-garden/circlenote-tools の tools.json）。自分（vram-calculator）は出さない */
 const OTHER_TOOL_PATHS: string[] = (
-  JSON.parse(readFileSync(new URL('../../src/config/circlenote-tools.json', import.meta.url), 'utf8')) as {
+  JSON.parse(readFileSync(new URL('../../node_modules/@digi-garden/circlenote-tools/tools.json', import.meta.url), 'utf8')) as {
     tools: { id: string; path: string }[];
   }
 ).tools
@@ -22,7 +22,7 @@ const TARGETS = [
 const EXPECTED_EXTERNAL_LINKS = [
   'https://digi-garden.com/',
   '/',
-  // フッターの「他のツール」（src/config/circlenote-tools.json から作る）
+  // フッターの「他のツール」（@digi-garden/circlenote-tools の tools.json から作る）
   ...OTHER_TOOL_PATHS,
   './third-party-licenses/README.md',
   'https://digi-garden.com/privacy/',
