@@ -2,6 +2,13 @@
 
 このファイルは v0.1.2 以降、release-please が自動で更新します。
 
+## [0.1.3](https://github.com/digi-garden/vram-calculator/compare/v0.1.2...v0.1.3) (2026-12-08)
+
+
+### 依存関係の更新
+
+* ツール一覧を @digi-garden/circlenote-tools から読む ([#23](https://github.com/digi-garden/vram-calculator/issues/23)) ([e8b8bb8](https://github.com/digi-garden/vram-calculator/commit/e8b8bb8a7b9df93f94fcdd6f616e77fac31d18c5))
+
 ## [0.1.2](https://github.com/digi-garden/vram-calculator/compare/v0.1.1...v0.1.2) (2026-12-07)
 
 
