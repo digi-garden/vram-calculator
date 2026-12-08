@@ -82,7 +82,7 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 - **バージョンの上げ方**：`feat:` はマイナー、`fix:` と `deps:` はパッチを上げます（0.x の間は、破壊的変更でも 1.0.0 にはしません。1.0.0 にするときはコミット本文に `Release-As: 1.0.0` を書きます）。`chore:`、`ci:`、`docs:`、`test:`、`style:`、`build:`、`refactor:` だけではリリースPRは作られません
 - **PRのタイトル**：スカッシュマージでは PR のタイトルがマージ後のコミットのタイトルになり、リリースノートに使われます。tailwindcss は devDependencies ですが生成CSSとして配信されるため、tailwindcss を含む開発用の更新PRは、マージ前に PR のタイトルを `deps:` に直します
 - **リリースPR**：main へのマージのたびに release-please が `chore: release vX.Y.Z` のPRを作成・更新します。マージすると `package.json`、`package-lock.json`、`CHANGELOG.md` が更新され、タグ `vX.Y.Z` と GitHub Release が作られます。main へのマージで本番に配信されるため、依存関係の更新PRをマージしたら、リリースPRも早めにマージします
-- **OSSライセンスのページ**：配信物に含まれるライブラリ（`scripts/copy-runtime-licenses.mjs` と同じ基準）が前回のタグから変わった場合、リリースPRに「OSSライセンスページの追加が必要です」というコメントが付きます（`scripts/check-oss-changes.mjs`）。その場合は、公式サイトに `https://digi-garden.com/licenses/vram-calculator/vX.Y.Z/` を追加してからリリースPRをマージします
+- **OSSライセンスのページ**：配信物に含まれるライブラリ（`scripts/copy-runtime-licenses.mjs` と同じ基準）が前回のタグから変わった場合、リリースPRに「OSSライセンスページの追加が必要です」というコメントが付きます（`scripts/check-oss-changes.mjs`）。その場合は、公式サイトに `https://digi-garden.com/licenses/vram-calculator/vX.Y.Z/` を追加してからリリースPRをマージします。ただし、自前のデータのパッケージ `@digi-garden/circlenote-tools`（CircleNote のツール一覧）は、版が変わっただけではページの追加を求めません（コメントに参考として載ります）。加わったときと外れたときは、ほかのライブラリと同じく追加が必要です
 - **制約**：リリースPRは GITHUB_TOKEN で作られるため、リリースPR上ではCIが動きません。マージ後の main への push でCIが動きます
 
 ## ドキュメント
