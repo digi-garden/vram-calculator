@@ -78,7 +78,7 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 依存関係の更新PRは Dependabot（`.github/dependabot.yml`）、リリース作業は release-please（`.github/workflows/release-please.yml`、`release-please-config.json`、`.release-please-manifest.json`）で行います。秘密情報（Secret）は使いません。
 
 - **Dependabot**：毎週月曜 08:30（日本時間）に、マイナー・パッチの更新をまとめたPR（配信用 `deps:`、開発用 `chore(deps-dev):`、GitHub Actions `ci(deps):`）と、メジャー更新の個別PRを作ります。セキュリティ更新は設定画面の Dependabot security updates により随時届きます。自動マージは使いません
-- **CircleNote のツール一覧**：`@digi-garden/circlenote-tools` 用の専用グループ（`deps:`、cooldown の対象外）をあらかじめ入れています。フッターは今は `src/config/circlenote-tools.json` から作っており、パッケージに切り替えた後に効くようになります
+- **CircleNote のツール一覧**：フッターの「他のツール」は、共通のパッケージ `@digi-garden/circlenote-tools`（`github:digi-garden/circlenote-tools#vX.Y.Z`）の `tools.json` から作ります。新しい版は Dependabot が専用のグループ（`deps:`、cooldown の対象外）で届けるので、package.json を手で書き換えません
 - **バージョンの上げ方**：`feat:` はマイナー、`fix:` と `deps:` はパッチを上げます（0.x の間は、破壊的変更でも 1.0.0 にはしません。1.0.0 にするときはコミット本文に `Release-As: 1.0.0` を書きます）。`chore:`、`ci:`、`docs:`、`test:`、`style:`、`build:`、`refactor:` だけではリリースPRは作られません
 - **PRのタイトル**：スカッシュマージでは PR のタイトルがマージ後のコミットのタイトルになり、リリースノートに使われます。tailwindcss は devDependencies ですが生成CSSとして配信されるため、tailwindcss を含む開発用の更新PRは、マージ前に PR のタイトルを `deps:` に直します
 - **リリースPR**：main へのマージのたびに release-please が `chore: release vX.Y.Z` のPRを作成・更新します。マージすると `package.json`、`package-lock.json`、`CHANGELOG.md` が更新され、タグ `vX.Y.Z` と GitHub Release が作られます。main へのマージで本番に配信されるため、依存関係の更新PRをマージしたら、リリースPRも早めにマージします
@@ -95,7 +95,7 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 - アプリの利用条件: digi-garden の共通の[利用規約](https://digi-garden.com/terms/)と[プライバシーポリシー](https://digi-garden.com/privacy/)が適用されます
 - ソースコード: 非公開です。オープンソースのライセンスは付けていません。著作権は digi-garden に帰属し、許可なく複製・改変・再配布することはできません
 - ロゴ・favicon（`public/brand/`、`public/favicon*`、`public/apple-touch-icon.png`）: デジガーデンの正式ブランドアセットです。brand-assets リポジトリから変更せずにコピーしています
-- 依存ライブラリ: `package-lock.json` を参照してください。配布物に含まれるのは React と React DOM（MIT License）です
+- 依存ライブラリ: `package-lock.json` を参照してください。配布物に含まれるのは React、React DOM、@digi-garden/circlenote-tools（いずれも MIT License）です
 
 ## 提供元
 

@@ -10,9 +10,6 @@
 #                     arrives alone as `deps: ...` -> patch release. It is
 #                     excluded from the cooldown so that a tool published on
 #                     Sunday reaches the footer on Monday (release guideline 5.1).
-#                     The footer still reads src/config/circlenote-tools.json;
-#                     the group and the exclusion are prepared in advance and
-#                     take effect once the package is added to dependencies.
 #   tailwindcss is a devDependency but its generated CSS is shipped. When a
 #   dev group PR changes tailwindcss, retitle the PR to `deps: ...` before the
 #   squash merge (the squash commit title is the PR title) so that a release
