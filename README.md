@@ -1,9 +1,9 @@
 # VRAM計算機
 
-ローカルLLMを動かすときに、GPUのビデオメモリー（VRAM）に収まるかの目安を計算するWebツールです。CircleNote（`https://circle-note.com/vram-calculator/`）で公開する予定の、開発中の製品です。
+ローカルLLMを動かすときに、GPUのビデオメモリー（VRAM）に収まるかの目安を計算するWebツールです。CircleNote（`https://circle-note.com/vram-calculator/`）で公開しています。
 
-> リポジトリ区分: Private（開発・運用担当者向け）  
-> 開発状態: 公開中（v0.1.1）  
+> リポジトリ区分: Public  
+> 開発状態: 公開中（版ごとの変更は [CHANGELOG](CHANGELOG.md)）  
 > 関連文書: [計算方法とデータの出典](docs/calculation.md)、[配信構成](docs/deployment.md)
 
 ## 製品概要
@@ -92,10 +92,10 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 
 ## ライセンス・権利表記
 
-- アプリの利用条件: digi-garden の共通の[利用規約](https://digi-garden.com/terms/)と[プライバシーポリシー](https://digi-garden.com/privacy/)が適用されます
-- ソースコード: 非公開です。オープンソースのライセンスは付けていません。著作権は digi-garden に帰属し、許可なく複製・改変・再配布することはできません
-- ロゴ・favicon（`public/brand/`、`public/favicon*`、`public/apple-touch-icon.png`）: デジガーデンの正式ブランドアセットです。brand-assets リポジトリから変更せずにコピーしています
-- 依存ライブラリ: `package-lock.json` を参照してください。配布物に含まれるのは React、React DOM、@digi-garden/circlenote-tools（いずれも MIT License）です
+- ソースコードは [MIT ライセンス](LICENSE) で公開しています
+- 配信物に含まれる第三者のソフトウェアのライセンスは、ツールのフッターの「OSSライセンス」（`third-party-licenses/README.md`）で表示しています
+- サービスの利用条件は [利用規約](https://digi-garden.com/terms/)、データの取扱いは [プライバシーポリシー](https://digi-garden.com/privacy/) をご覧ください
+- favicon（`public/favicon*`、`public/apple-touch-icon.png`）: デジガーデンのブランドアセットです。brand-assets リポジトリから変更せずにコピーしています
 
 ## 提供元
 
