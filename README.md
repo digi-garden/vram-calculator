@@ -73,6 +73,16 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 - バージョン: `package.json` の `version`。バージョン番号、`CHANGELOG.md`、タグ（`vX.Y.Z`）、GitHub Release は release-please が作ります（下記）
 - 公開先: Cloudflare Pages。CircleNote の Router Worker が `/vram-calculator/` のプレフィックスを除去して転送します（詳細は [docs/deployment.md](docs/deployment.md)）。デプロイと CircleNote への統合はポータル移行側で行います
 
+### CI
+
+`.github/workflows/ci.yml` で、PR と main への push のたびに次を動かします。
+
+- `ci`：型チェック・単体テスト・ビルド
+- `secrets`：秘密情報が履歴に入っていないかを、全履歴で調べる（gitleaks）
+- `e2e`：ブラウザでの動作確認（Playwright）
+
+`ci` と `secrets` は、ルールセットで必須のチェックにする前提の名前です（CircleNote の雛形 `digi-garden/circlenote-template` と同じ）。
+
 ### 依存関係の更新とリリースの自動化
 
 依存関係の更新PRは Dependabot（`.github/dependabot.yml`）、リリース作業は release-please（`.github/workflows/release-please.yml`、`release-please-config.json`、`.release-please-manifest.json`）で行います。秘密情報（Secret）は使いません。
