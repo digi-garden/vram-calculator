@@ -75,7 +75,7 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 
 ### 依存関係の更新とリリースの自動化
 
-依存関係の更新PRは Dependabot（`.github/dependabot.yml`）、リリース作業は release-please（`.github/workflows/release-please.yml`、`release-please-config.json`、`.release-please-manifest.json`）で行います。秘密情報（Secret）は使いません。
+依存関係の更新PRは Dependabot（`.github/dependabot.yml`）、リリース作業は release-please（`.github/workflows/release-please.yml`、`release-please-config.json`、`.release-please-manifest.json`）で行います。使う秘密情報は、リリース用の GitHub App の秘密鍵1つだけです（下記）。
 
 - **Dependabot**：毎週月曜 08:30（日本時間）に、マイナー・パッチの更新をまとめたPR（配信用 `deps:`、開発用 `chore(deps-dev):`、GitHub Actions `ci(deps):`）と、メジャー更新の個別PRを作ります。セキュリティ更新は設定画面の Dependabot security updates により随時届きます。自動マージは使いません
 - **CircleNote のツール一覧**：フッターの「他のツール」は、共通のパッケージ `@digi-garden/circlenote-tools`（`github:digi-garden/circlenote-tools#vX.Y.Z`）の `tools.json` から作ります。新しい版は Dependabot が専用のグループ（`deps:`、cooldown の対象外）で届けるので、package.json を手で書き換えません
@@ -83,7 +83,16 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 - **PRのタイトル**：スカッシュマージでは PR のタイトルがマージ後のコミットのタイトルになり、リリースノートに使われます。tailwindcss は devDependencies ですが生成CSSとして配信されるため、tailwindcss を含む開発用の更新PRは、マージ前に PR のタイトルを `deps:` に直します
 - **リリースPR**：main へのマージのたびに release-please が `chore: release vX.Y.Z` のPRを作成・更新します。マージすると `package.json`、`package-lock.json`、`CHANGELOG.md` が更新され、タグ `vX.Y.Z` と GitHub Release が作られます。main へのマージで本番に配信されるため、依存関係の更新PRをマージしたら、リリースPRも早めにマージします
 - **OSSライセンスのページ**：配信物に含まれるライブラリ（`scripts/copy-runtime-licenses.mjs` と同じ基準）が前回のタグから変わった場合、リリースPRに「OSSライセンスページの追加が必要です」というコメントが付きます（`scripts/check-oss-changes.mjs`）。その場合は、公式サイトに `https://digi-garden.com/licenses/vram-calculator/vX.Y.Z/` を追加してからリリースPRをマージします。ただし、自前のデータのパッケージ `@digi-garden/circlenote-tools`（CircleNote のツール一覧）は、版が変わっただけではページの追加を求めません（コメントに参考として載ります）。加わったときと外れたときは、ほかのライブラリと同じく追加が必要です
-- **制約**：リリースPRは GITHUB_TOKEN で作られるため、リリースPR上ではCIが動きません。マージ後の main への push でCIが動きます
+- **リリース用の GitHub App**：release-please は、CircleNote のツールで共通の GitHub App `digi-garden-release-bot` の短い期限のトークンで動かします。GITHUB_TOKEN で作ったリリースPRでは CI が人の承認待ちになり、ルールセットの必須チェック（`ci`・`secrets`）が付かないためです
+  - リポジトリの変数 `RELEASE_APP_CLIENT_ID`（App の Client ID）と Secret `RELEASE_APP_PRIVATE_KEY`（このリポジトリ用に作った秘密鍵）があれば、App のトークンで動きます。トークンの対象はこのリポジトリだけで、権限は contents・issues・pull-requests の書き込みだけです
+  - 変数があるのに Secret がないときは、エラーで止まります（GITHUB_TOKEN には切り替えません）
+  - 変数がないときは、GITHUB_TOKEN で動きます（リリースPRの CI は承認待ちになります。PR の画面の **Approve workflows to run** で動かせます）
+  - 秘密鍵は手元に控えを置きません。漏れたおそれがあるとき・年に1回の見直しでは、App の設定画面の **Credentials** → **Key pairs** で新しい鍵を作って Secret を登録し直し、古い鍵を削除します。手順は雛形の `docs/new-tool-setup.md` 3章と同じです
+  - このリポジトリ用の鍵の指紋（秘密情報ではありません。Key pairs の一覧と見比べて、どの鍵がこのリポジトリ用かを見分けます）：
+
+    | 作った日 | 指紋 |
+    | :--- | :--- |
+    | （App の鍵を登録したら記入） | |
 
 ## ドキュメント
 
