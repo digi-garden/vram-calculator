@@ -102,7 +102,7 @@ E2Eテストでは、同じビルドを「Pages の独立URL（/）」と「Circ
 
     | 作った日 | 指紋 |
     | :--- | :--- |
-    | （App の鍵を登録したら記入） | |
+    | 2026-12-15 | `SHA256:yRmpKSWNhHnNO8lZ6GGtI55iwTj1vRUOZvfRtrJqKBU=` |
 
 ## ドキュメント
 
