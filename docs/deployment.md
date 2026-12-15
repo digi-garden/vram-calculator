@@ -43,17 +43,17 @@ Cloudflare Pages へのデプロイと CircleNote への統合（Router Worker �
 | ビルド出力ディレクトリ | `dist` |
 | ルートディレクトリ | （空欄） |
 | 本番ブランチ | `main` |
-| 環境変数 `NODE_VERSION` | `22` |
+| 環境変数 `NODE_VERSION` | `24` |
 
 ## ビルド出力
 
 ```text
 dist/
-├── _headers        … すべてのパスにCSPなどのセキュリティヘッダーを付ける
+├── _headers              … すべてのパスにCSPなどのセキュリティヘッダーを付ける
 ├── index.html
-├── assets/         … JS・CSS
-├── brand/          … ロゴ
-└── favicon.svg ほか
+├── assets/               … JS・CSS
+├── third-party-licenses/ … 配信物に含まれる第三者ソフトウェアのライセンス文書
+└── favicon.svg ほか      … favicon-16.png / favicon-32.png / apple-touch-icon.png
 ```
 
 ## セキュリティヘッダー
